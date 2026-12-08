@@ -711,6 +711,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <div class="scard net" id="dashNetCard" style="margin-bottom:12px"></div>
 <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🤝 ແບ່ງລາຍຈ່າຍເທົ່າກັນ 2 ຄົນ ແລະ ສະຫຼຸບລາຍຮັບແຍກຄົນ (Yai / Sing)</div>
 <div id="dashSplitCard" style="margin-bottom:16px"></div>
+<div id="dashCashCard" style="margin-bottom:16px"></div>
 <div id="dashChart" style="margin:14px 0"></div>
 <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🍰 ສັດສ່ວນລາຍຮັບຕາມໝວດສິນຄ້າ</div>
 <div id="dashCatDonut" style="margin-bottom:16px"></div>
@@ -3384,6 +3385,38 @@ function renderDashSplitCard(cur, catById, itemsBySale){
     '</div>' +
     '<div class="scard ' + (combinedNet < 0 ? 'neg' : 'net') + '" style="margin-top:8px"><div class="label">🤝 Yai + Sing — ສົດ ' + fmt(totalCash) + ' + ໂອນ ' + fmt(totalTransfer) + '</div><div class="val">' + fmt(yaiNet) + ' + ' + fmt(singNet) + ' = ' + fmt(combinedNet) + ' ກີບ</div></div>';
 }
+/** ຮອບ 24: ເງິນສົດໃນມືຫຼັງຝາກທະນາຄານ — ຮັບສົດ − ຈ່າຍສົດ (ລວມລາຍຈ່າຍສ່ວນຕົວ) − ຍອດຝາກທະນາຄານໃນໄລຍະ/ສາຂາທີ່ເລືອກ
+    (ກ່ອນນີ້ Dashboard ບໍ່ໄດ້ລົບເງິນທີ່ຝາກທະນາຄານ ຈຶ່ງເຫັນເງິນສົດຫຼາຍກວ່າຄວາມຈິງ) */
+function renderDashCashCard(data, from, to){
+  var box = $('dashCashCard');
+  if (!box) return;
+  var inR = function(d){ return d >= from && d <= to; };
+  var br = STATE.currentBranch;
+  var cashIn = 0, trIn = 0, cashOut = 0, trOut = 0, dep = 0;
+  (data.sales || []).forEach(function(s){
+    if (s.BranchID !== br || !inR(s.Date)) return;
+    if (s.PaymentType === 'split') { cashIn += Number(s.CashAmount) || 0; trIn += Number(s.TransferAmount) || 0; }
+    else if (s.PaymentType === 'transfer') trIn += Number(s.Total) || 0;
+    else cashIn += Number(s.Total) || 0;
+  });
+  (data.incomes || []).forEach(function(e){
+    if (e.BranchID !== br || !inR(e.Date)) return;
+    if (e.PaymentType === 'transfer') trIn += Number(e.Amount) || 0; else cashIn += Number(e.Amount) || 0;
+  });
+  (data.expenses || []).forEach(function(e){
+    if (e.BranchID !== br || !inR(e.Date)) return;
+    if (e.PaymentType === 'transfer') trOut += Number(e.Amount) || 0; else cashOut += Number(e.Amount) || 0;
+  });
+  (STATE.bankDeposits || []).forEach(function(d){
+    if (d.BranchID === br && inR(d.Date)) dep += Number(d.Amount) || 0;
+  });
+  var cashLeft = cashIn - cashOut - dep;
+  box.innerHTML =
+    '<div class="gauge-row" style="grid-template-columns:repeat(2,1fr)">' +
+      '<div class="scard ' + (cashLeft < 0 ? 'neg' : 'net') + '"><div class="label">💵 ເງິນສົດໃນມື — ຮັບ ' + fmt(cashIn) + ' − ຈ່າຍ ' + fmt(cashOut) + ' − ຝາກທະນາຄານ ' + fmt(dep) + '</div><div class="val">' + fmt(cashLeft) + ' ກີບ</div></div>' +
+      '<div class="scard"><div class="label">🏧 ຝາກເຂົ້າທະນາຄານ (ໄລຍະນີ້)</div><div class="val">' + fmt(dep) + ' ກີບ</div></div>' +
+    '</div>';
+}
 function renderDashboard(){
   $('dashBranchChip').textContent = branchName(STATE.currentBranch);
   if (!STATE.dashPeriod || !STATE.dashPeriod.from) {
@@ -3433,6 +3466,7 @@ function renderDashboard(){
     (data.items || []).forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
 
     renderDashSplitCard(cur, catById, itemsBySale);
+    renderDashCashCard(data, period.from, period.to);
 
     var map = {};
     function day(d){ if (!map[d]) map[d] = { income: 0, expense: 0 }; return map[d]; }
