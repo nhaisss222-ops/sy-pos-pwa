@@ -3411,11 +3411,14 @@ function renderDashCashCard(data, from, to){
     if (d.BranchID === br && inR(d.Date)) dep += Number(d.Amount) || 0;
   });
   var cashLeft = cashIn - cashOut - dep;
+  var bankBal = trIn - trOut + dep;
   box.innerHTML =
     '<div class="gauge-row" style="grid-template-columns:repeat(2,1fr)">' +
       '<div class="scard ' + (cashLeft < 0 ? 'neg' : 'net') + '"><div class="label">💵 ເງິນສົດໃນມື — ຮັບ ' + fmt(cashIn) + ' − ຈ່າຍ ' + fmt(cashOut) + ' − ຝາກທະນາຄານ ' + fmt(dep) + '</div><div class="val">' + fmt(cashLeft) + ' ກີບ</div></div>' +
       '<div class="scard"><div class="label">🏧 ຝາກເຂົ້າທະນາຄານ (ໄລຍະນີ້)</div><div class="val">' + fmt(dep) + ' ກີບ</div></div>' +
-    '</div>';
+    '</div>' +
+    /* ຮອບ 25: ກາດເງິນໃນບັນຊີທະນາຄານ = ເງິນໂອນເຂົ້າ − ເງິນໂອນອອກ + ເງິນສົດທີ່ຝາກ (ຂອງໄລຍະທີ່ເລືອກ) */
+    '<div class="scard ' + (bankBal < 0 ? 'neg' : 'net') + '" style="margin-top:8px"><div class="label">🏦 ເງິນໃນບັນຊີທະນາຄານ (ໄລຍະນີ້) — ໂອນເຂົ້າ ' + fmt(trIn) + ' − ໂອນອອກ ' + fmt(trOut) + ' + ຝາກສົດ ' + fmt(dep) + '</div><div class="val">' + fmt(bankBal) + ' ກີບ</div></div>';
 }
 function renderDashboard(){
   $('dashBranchChip').textContent = branchName(STATE.currentBranch);
