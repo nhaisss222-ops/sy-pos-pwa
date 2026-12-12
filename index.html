@@ -564,6 +564,42 @@ body:not(.role-admin) .admin-only{display:none !important}
 </div>
 
 <div class="card owner-only">
+<h2>🤝 ຈ່າຍສ່ວນແບ່ງກຳໄລ (Yai / Sing)</h2>
+<div class="hint" style="margin:0 0 10px">ລົງເງິນທີ່ເອົາອອກໄປໃຫ້ຫຸ້ນສ່ວນ — ລົບອອກຈາກເງິນສົດ/ເງິນໂອນຂອງຮ້ານ ແຕ່ບໍ່ນັບເປັນລາຍຈ່າຍຂອງຮ້ານ (ກຳໄລບໍ່ຫຼຸດຊ້ຳ)</div>
+<form id="payoutForm">
+<div class="grid2">
+<label class="fld">ວັນທີ
+<input type="date" id="poDate" required>
+</label>
+<label class="fld">ຈ່າຍໃຫ້
+<select id="poPartner">
+<option value="Yai">👤 Yai</option>
+<option value="Sing">👤 Sing</option>
+</select>
+</label>
+<label class="fld">ຈຳນວນເງິນ (ກີບ)
+<input type="text" id="poAmount" inputmode="decimal" placeholder="0" required>
+</label>
+<label class="fld">ຈ່າຍແບບໃດ
+<select id="poPayType">
+<option value="cash">💵 ເງິນສົດ</option>
+<option value="transfer">🏦 ເງິນໂອນ</option>
+</select>
+</label>
+<label class="fld full">ໝາຍເຫດ
+<input type="text" id="poNote" placeholder="ຕົວຢ່າງ: ສ່ວນແບ່ງເດືອນພະຈິກ">
+</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="submit" class="btn">🤝 ບັນທຶກການຈ່າຍສ່ວນແບ່ງ</button>
+<span class="hint" style="margin:0">ສາຂາ: <b id="poBranchLabel"></b></span>
+</div>
+</form>
+<div class="hint" style="margin:14px 0 6px;font-weight:700;color:var(--ink)">📊 ສະສົມທັງໝົດ (ສ່ວນແບ່ງ − ຈ່າຍແລ້ວ = ຍັງຄ້າງ)</div>
+<div id="poBalance"></div>
+</div>
+
+<div class="card owner-only">
 <h2>🏦 ຝາກທະນາຄານ</h2>
 <div class="hint" style="margin:0 0 10px">ເອົາເງິນສົດອອກຈາກຮ້ານ ເຂົ້າບັນຊີທະນາຄານ — ສະເພາະ admin/ຫົວໜ້າຮ້ານ</div>
 <form id="bankDepForm">
@@ -1159,7 +1195,7 @@ document.querySelectorAll('#tabs button').forEach(function(btn){
     $('view-' + btn.getAttribute('data-tab')).classList.add('on');
     if (btn.getAttribute('data-tab') === 'summary') renderSummary();
     if (btn.getAttribute('data-tab') === 'products') { showProductsSubView('menu'); renderProducts(); }
-    if (btn.getAttribute('data-tab') === 'expenses') { $('expBranchLabel').textContent = branchName(STATE.currentBranch); $('incBranchLabel').textContent = branchName(STATE.currentBranch); $('bdBranchLabel').textContent = branchName(STATE.currentBranch); renderExpenses(); renderBankDeposits(); }
+    if (btn.getAttribute('data-tab') === 'expenses') { $('expBranchLabel').textContent = branchName(STATE.currentBranch); $('incBranchLabel').textContent = branchName(STATE.currentBranch); $('bdBranchLabel').textContent = branchName(STATE.currentBranch); $('poBranchLabel').textContent = branchName(STATE.currentBranch); renderExpenses(); renderBankDeposits(); renderPayoutBalance(); }
     if (btn.getAttribute('data-tab') === 'dashboard') renderDashboard();
   });
 });
@@ -1293,6 +1329,7 @@ function onBoot(data){
   $('eDate').value = todayStr();
   $('iDate').value = todayStr();
   $('bdDate').value = todayStr();
+  $('poDate').value = todayStr();
   $('pStockDate').value = todayStr();
   if (!$('sumDate').value) $('sumDate').value = todayStr();
   $('expBranchLabel').textContent = branchName(STATE.currentBranch);
@@ -1512,6 +1549,15 @@ function expenseOwner_(e){
   if (c === 'yai' || c.indexOf('yai ·') === 0) return 'yai';
   if (c === 'sing' || c.indexOf('sing ·') === 0) return 'sing';
   return '';
+}
+/* ຮອບ 26: ຈ່າຍສ່ວນແບ່ງກຳໄລໃຫ້ຫຸ້ນສ່ວນ — ເກັບໃນຊີດ Expenses ໂດຍ Category = "ຈ່າຍສ່ວນແບ່ງ · Yai" / "ຈ່າຍສ່ວນແບ່ງ · Sing"
+   (ບໍ່ຕ້ອງແກ້ backend). ລົບອອກຈາກເງິນສົດ/ໂອນ (ກະແສເງິນ) ແຕ່ບໍ່ນັບເປັນລາຍຈ່າຍ ແລະ ບໍ່ລົບກຳໄລ/ສ່ວນແບ່ງ */
+var PAYOUT_PREFIX = 'ຈ່າຍສ່ວນແບ່ງ · ';
+function payoutOwner_(e){
+  var c = String((e && e.Category) || '').trim();
+  if (c.indexOf(PAYOUT_PREFIX) !== 0) return '';
+  var who = c.slice(PAYOUT_PREFIX.length).trim().toLowerCase();
+  return (who === 'yai' || who === 'sing') ? who : '';
 }
 
 $('closeExpSaveBtn').addEventListener('click', function(){
@@ -2701,6 +2747,30 @@ $('expForm').addEventListener('submit', function(ev){
   });
 });
 
+$('payoutForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var partner = $('poPartner').value;
+  var amount = parseAmount($('poAmount').value);
+  if (!amount) { toast('❌ ກະລຸນາປ້ອນຈຳນວນເງິນ'); return; }
+  var e = {
+    branchId: STATE.currentBranch,
+    date: $('poDate').value,
+    category: PAYOUT_PREFIX + partner,
+    item: 'ຈ່າຍສ່ວນແບ່ງໃຫ້ ' + partner,
+    amount: amount,
+    paymentType: $('poPayType').value,
+    note: $('poNote').value.trim()
+  };
+  run('addExpense', [e], function(){
+    invalidateDataCache();
+    toast('✅ ບັນທຶກການຈ່າຍສ່ວນແບ່ງໃຫ້ ' + partner + ' ແລ້ວ');
+    $('poAmount').value = ''; $('poNote').value = ''; $('poDate').value = todayStr();
+    renderExpenses();
+    renderPayoutBalance();
+  });
+});
+
 function renderExpenses(){
   runCachedThenRefresh('getRecentData', [60], function(data){
     var itemsBySale = {};
@@ -2746,7 +2816,8 @@ function renderExpenses(){
     rows.forEach(function(r){
       var tr = document.createElement('tr');
       var isIncome = r.type === 'sale' || r.type === 'income';
-      var badge = isIncome ? '<span class="badge ok">ລາຍຮັບ</span>' : '<span class="badge no">ລາຍຈ່າຍ</span>';
+      var isPayout = r.type === 'expense' && payoutOwner_(r.expense);
+      var badge = isIncome ? '<span class="badge ok">ລາຍຮັບ</span>' : (isPayout ? '<span class="badge no">ສ່ວນແບ່ງ</span>' : '<span class="badge no">ລາຍຈ່າຍ</span>');
       var amtColor = isIncome ? 'var(--in)' : 'var(--out)';
       var amtText = (isIncome ? '+' : '') + fmt(r.amount);
       tr.innerHTML = '<td>' + r.date + '</td><td>' + badge + '</td><td>' + escapeHtml(r.label) + '</td><td class="num" style="color:' + amtColor + '">' + amtText + '</td><td></td>';
@@ -2772,7 +2843,7 @@ function renderExpenses(){
           ev.stopPropagation();
           confirmModal('ລຶບລາຍຈ່າຍນີ້?', { danger: true, okLabel: 'ລຶບ' }).then(function(ok){
             if (!ok) return;
-            run('deleteExpense', [r.expense.ID], function(){ invalidateDataCache(); toast('✅ ລຶບແລ້ວ'); renderExpenses(); });
+            run('deleteExpense', [r.expense.ID], function(){ invalidateDataCache(); toast('✅ ລຶບແລ້ວ'); renderExpenses(); renderPayoutBalance(); });
           });
         });
         td.appendChild(expBtn);
@@ -3314,24 +3385,24 @@ function ledgerTotals(data, from, to){
   var incomes = (data.incomes || []).filter(function(e){ return e.BranchID === STATE.currentBranch && inRange(e.Date); });
   var expenses = (data.expenses || []).filter(function(e){ return e.BranchID === STATE.currentBranch && inRange(e.Date); });
   var closings = (data.closings || []).filter(function(c){ return c.BranchID === STATE.currentBranch && inRange(c.Date); });
-  var income = 0, expense = 0, personalYai = 0, personalSing = 0;
+  var income = 0, expense = 0, personalYai = 0, personalSing = 0, payoutYai = 0, payoutSing = 0;
   var sharedExpenses = [];
   sales.forEach(function(s){ income += Number(s.Total) || 0; });
   incomes.forEach(function(e){ income += Number(e.Amount) || 0; });
   /* ຮອບ 23: ແຍກລາຍຈ່າຍສ່ວນຕົວ Yai/Sing ອອກຈາກລາຍຈ່າຍລວມ (expense/expenses = ສະເພາະລາຍຈ່າຍລວມທີ່ຫານ 2) */
   expenses.forEach(function(e){
-    var amt = Number(e.Amount) || 0, o = expenseOwner_(e);
-    if (o === 'yai') personalYai += amt;
+    var amt = Number(e.Amount) || 0, po = payoutOwner_(e), o = expenseOwner_(e);
+    if (po === 'yai') payoutYai += amt;
+    else if (po === 'sing') payoutSing += amt;
+    else if (o === 'yai') personalYai += amt;
     else if (o === 'sing') personalSing += amt;
     else { expense += amt; sharedExpenses.push(e); }
   });
   var count = sales.length + incomes.length + expenses.length;
-  return { income: income, expense: expense, personalYai: personalYai, personalSing: personalSing, net: income - expense - personalYai - personalSing, count: count, sales: sales, incomes: incomes, expenses: sharedExpenses, closings: closings };
+  return { income: income, expense: expense, personalYai: personalYai, personalSing: personalSing, payoutYai: payoutYai, payoutSing: payoutSing, net: income - expense - personalYai - personalSing, count: count, sales: sales, incomes: incomes, expenses: sharedExpenses, closings: closings };
 }
 /** ແບ່ງລາຍຈ່າຍທັງໝົດ (ໃນໄລຍະເວລາທີ່ເລືອກ) ອອກ 2 ສ່ວນເທົ່າກັນ ແລ້ວເອົາຍອດຂາຍທີ່ແຍກຕາມ "ໝວດສິນຄ້າ" Yai/Sing (ອັດຕະໂນມັດ, ບໍ່ຕ້ອງພິມ — ອັບເດດຮອບ 15) ມາລົບອອກ ເພື່ອເບິ່ງວ່າແຕ່ລະຄົນຍັງເຫຼືອ/ຂາດຈັກເທົ່າ — ແລະ ສະຫຼຸບລວມ Yai+Sing ພ້ອມແຍກສົດ/ໂອນ. ສົດ/ໂອນ ແຍກຕາມສັດສ່ວນ PaymentType/CashAmount/TransferAmount ຂອງແຕ່ລະບິນ. ຍັງນັບລາຍຮັບທີ່ບັນທຶກເອງ (ຊີດ Incomes) ທີ່ຕັ້ງໝວດ "Yai"/"Sing" ນຳ (ຖ້າມີ) */
-function renderDashSplitCard(cur, catById, itemsBySale){
-  var box = $('dashSplitCard');
-  if (!box) return;
+function partnerShares_(cur, catById, itemsBySale){
   var totalExpense = cur.expense;
   var halfExpense = totalExpense / 2;
   var yaiCash = 0, yaiTransfer = 0, singCash = 0, singTransfer = 0;
@@ -3374,6 +3445,18 @@ function renderDashSplitCard(cur, catById, itemsBySale){
   var yaiPersonal = cur.personalYai || 0, singPersonal = cur.personalSing || 0;
   var yaiNet = yaiIncome - halfExpense - yaiPersonal;
   var singNet = singIncome - halfExpense - singPersonal;
+  return { totalExpense: totalExpense, halfExpense: halfExpense, yaiCash: yaiCash, yaiTransfer: yaiTransfer, singCash: singCash, singTransfer: singTransfer,
+    yaiIncome: yaiIncome, singIncome: singIncome, yaiPersonal: yaiPersonal, singPersonal: singPersonal, yaiNet: yaiNet, singNet: singNet,
+    yaiPaid: cur.payoutYai || 0, singPaid: cur.payoutSing || 0 };
+}
+function renderDashSplitCard(cur, catById, itemsBySale){
+  var box = $('dashSplitCard');
+  if (!box) return;
+  var r = partnerShares_(cur, catById, itemsBySale);
+  var totalExpense = r.totalExpense, halfExpense = r.halfExpense;
+  var yaiCash = r.yaiCash, yaiTransfer = r.yaiTransfer, singCash = r.singCash, singTransfer = r.singTransfer;
+  var yaiIncome = r.yaiIncome, singIncome = r.singIncome, yaiPersonal = r.yaiPersonal, singPersonal = r.singPersonal;
+  var yaiNet = r.yaiNet, singNet = r.singNet;
   var totalCash = yaiCash + singCash;
   var totalTransfer = yaiTransfer + singTransfer;
   var combinedNet = yaiNet + singNet;
@@ -3383,7 +3466,29 @@ function renderDashSplitCard(cur, catById, itemsBySale){
       '<div class="scard ' + (yaiNet < 0 ? 'neg' : 'net') + '"><div class="label">👤 Yai — ສົດ ' + fmt(yaiCash) + ' + ໂອນ ' + fmt(yaiTransfer) + ' = ' + fmt(yaiIncome) + ' − ລາຍຈ່າຍ÷2' + (yaiPersonal ? ' − ສ່ວນຕົວ ' + fmt(yaiPersonal) : '') + '</div><div class="val">' + fmt(yaiNet) + ' ກີບ</div></div>' +
       '<div class="scard ' + (singNet < 0 ? 'neg' : 'net') + '"><div class="label">👤 Sing — ສົດ ' + fmt(singCash) + ' + ໂອນ ' + fmt(singTransfer) + ' = ' + fmt(singIncome) + ' − ລາຍຈ່າຍ÷2' + (singPersonal ? ' − ສ່ວນຕົວ ' + fmt(singPersonal) : '') + '</div><div class="val">' + fmt(singNet) + ' ກີບ</div></div>' +
     '</div>' +
-    '<div class="scard ' + (combinedNet < 0 ? 'neg' : 'net') + '" style="margin-top:8px"><div class="label">🤝 Yai + Sing — ສົດ ' + fmt(totalCash) + ' + ໂອນ ' + fmt(totalTransfer) + '</div><div class="val">' + fmt(yaiNet) + ' + ' + fmt(singNet) + ' = ' + fmt(combinedNet) + ' ກີບ</div></div>';
+    '<div class="scard ' + (combinedNet < 0 ? 'neg' : 'net') + '" style="margin-top:8px"><div class="label">🤝 Yai + Sing — ສົດ ' + fmt(totalCash) + ' + ໂອນ ' + fmt(totalTransfer) + '</div><div class="val">' + fmt(yaiNet) + ' + ' + fmt(singNet) + ' = ' + fmt(combinedNet) + ' ກີບ</div></div>' +
+    payoutCardsHtml_(r, '🤝 ຈ່າຍສ່ວນແບ່ງ (ໄລຍະນີ້)');
+}
+function payoutCardsHtml_(r, title){
+  var yaiLeft = r.yaiNet - r.yaiPaid, singLeft = r.singNet - r.singPaid;
+  return (title ? '<div style="font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 8px">' + escapeHtml(title) + '</div>' : '') +
+    '<div class="gauge-row" style="grid-template-columns:repeat(2,1fr)">' +
+      '<div class="scard ' + (yaiLeft < 0 ? 'neg' : 'net') + '"><div class="label">👤 Yai — ສ່ວນແບ່ງ ' + fmt(r.yaiNet) + ' − ຈ່າຍແລ້ວ ' + fmt(r.yaiPaid) + '</div><div class="val">ຄ້າງ ' + fmt(yaiLeft) + ' ກີບ</div></div>' +
+      '<div class="scard ' + (singLeft < 0 ? 'neg' : 'net') + '"><div class="label">👤 Sing — ສ່ວນແບ່ງ ' + fmt(r.singNet) + ' − ຈ່າຍແລ້ວ ' + fmt(r.singPaid) + '</div><div class="val">ຄ້າງ ' + fmt(singLeft) + ' ກີບ</div></div>' +
+    '</div>';
+}
+/** ສ່ວນແບ່ງສະສົມທັງໝົດ (ທຸກມື້ທີ່ມີຂໍ້ມູນ) ຂອງສາຂາທີ່ເລືອກ ສະແດງໃນໜ້າ ລົງບັນຊີ */
+function renderPayoutBalance(){
+  var box = $('poBalance');
+  if (!box || !STATE.currentBranch) return;
+  runCachedThenRefresh('getRecentData', [3650], function(data){
+    var cur = ledgerTotals(data, '0000-00-00', '9999-99-99');
+    var catById = {};
+    STATE.products.forEach(function(p){ catById[p.ID] = p.Category || 'ອື່ນໆ'; });
+    var itemsBySale = {};
+    (data.items || []).forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
+    box.innerHTML = payoutCardsHtml_(partnerShares_(cur, catById, itemsBySale), '');
+  });
 }
 /** ຮອບ 24: ເງິນສົດໃນມືຫຼັງຝາກທະນາຄານ — ຮັບສົດ − ຈ່າຍສົດ (ລວມລາຍຈ່າຍສ່ວນຕົວ) − ຍອດຝາກທະນາຄານໃນໄລຍະ/ສາຂາທີ່ເລືອກ
     (ກ່ອນນີ້ Dashboard ບໍ່ໄດ້ລົບເງິນທີ່ຝາກທະນາຄານ ຈຶ່ງເຫັນເງິນສົດຫຼາຍກວ່າຄວາມຈິງ) */
