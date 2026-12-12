@@ -1,0 +1,3931 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>S&Y POS</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f7a5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S&Y POS">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+--bg:#f4f6f5; --card:#ffffff; --ink:#16211d; --muted:#6b7d76;
+--line:#e2e8e5; --accent:#0f7a5a; --accent-soft:#e6f4ee;
+--in:#0f7a5a; --in2:#1d4ed8; --out:#c2410c; --out2:#9333ea;
+--radius:14px; --shadow:0 1px 3px rgba(16,32,26,.07),0 6px 18px rgba(16,32,26,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+background:var(--bg); color:var(--ink);
+font-family:"Noto Sans Lao","Noto Sans Lao UI","Phetsarath OT","Saysettha OT","Segoe UI",system-ui,-apple-system,sans-serif;
+font-size:15px; line-height:1.55; padding-bottom:74px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.sticky-head{position:sticky;top:0;z-index:55;background:var(--bg);padding-top:8px;padding-bottom:6px;margin-top:4px}
+.sticky-head .tabs{margin-top:0}
+header.top{
+background:linear-gradient(135deg,#0f7a5a,#0b5f47); color:#fff;
+padding:9px 14px; border-radius:var(--radius); box-shadow:var(--shadow);
+display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+}
+header.top h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.2px}
+.branch-pick{display:flex;gap:6px;flex-wrap:wrap}
+.branch-pick select{
+border:none;border-radius:10px;padding:6px 9px;font-family:inherit;font-size:12.5px;
+background:rgba(255,255,255,.16);color:#fff;
+}
+.branch-pick select option{color:#16211d}
+.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.tabs button{
+flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;
+font-family:inherit;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap;
+}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+section.view{display:none;margin-top:14px}
+section.view.on{display:block}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+input,select,textarea,button{font-family:inherit;font-size:15px}
+input[type=date],input[type=text],input[type=number],select,textarea{
+border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:#fbfcfc;color:var(--ink);width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid #0f7a5a33;border-color:var(--accent)}
+.btn{border:none;border-radius:10px;padding:11px 16px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:#eef2f0;color:var(--ink)}
+.btn.warn{background:#fdece4;color:#9a3412}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+.full{grid-column:1/-1}
+
+/* POS */
+.pos-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pos-top input[type=text]{max-width:260px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.offline-banner{display:none;align-items:center;gap:8px;padding:8px 14px;font-size:13px;font-weight:600;text-align:center;justify-content:center;color:#9a3412;background:#fdece4;border-bottom:1px solid #f3cbb2}
+.offline-banner.show{display:flex}
+.offline-banner.syncing{color:#1d4ed8;background:#e8eefc;border-color:#c7d7f7}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.pcard{position:relative;border:1px solid var(--line);border-radius:14px;padding:0;background:#fff;cursor:pointer;text-align:center;overflow:hidden;display:flex;flex-direction:column}
+.pcard:hover{border-color:var(--accent)}
+.pcard .thumb{position:relative;width:100%;aspect-ratio:1/1;object-fit:cover;margin:0;border-radius:0;background:#eef2f0;display:block}
+.pcard{border-radius:14px}
+.pcard .info{padding:10px 10px 12px;background:#fff;display:flex;flex-direction:column;gap:2px;flex:1}
+.pcard .nm{font-size:14.5px;font-weight:700;line-height:1.25;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;min-height:2.5em}
+.pcard .pr{font-size:16px;color:var(--accent);font-weight:800;margin-top:auto}
+.pcard .st{position:absolute;top:7px;right:7px;font-size:12px;color:#fff;background:rgba(10,20,16,.55);padding:3px 9px;border-radius:999px}
+.pcard .st.low{background:var(--out)}
+.pcard[disabled]{opacity:.45;cursor:not-allowed}
+/* ສິນຄ້າທີ່ບໍ່ມີຮູບ: ສະແດງເປັນກ່ອງສີເທົາລ້ວນ, ບໍ່ມີຮູບ/ໄອຄອນ, ມີແຕ່ຕົວໜັງສືກາງກ່ອງ */
+.pcard.noimg{background:#e4e8ea;aspect-ratio:1/1}
+.pcard.noimg .info{position:static;height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;background:none}
+.pcard.noimg .nm{min-height:0}
+.pcard.noimg .pr{margin-top:0}
+.pcard.noimg .nm{color:#2a3338;white-space:normal}
+.pcard.noimg .pr{color:#51616a}
+.pcard.noimg .st{color:#2a3338;background:rgba(255,255,255,.65)}
+.pcard.noimg .st.low{color:#fff;background:var(--out)}
+.row-thumb{width:30px;height:30px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:7px}
+.img-preview{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#eef2f0;display:block}
+.empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:14px}
+
+.cart-bar{
+position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+box-shadow:0 -6px 18px rgba(16,32,26,.08);padding:10px 14px;z-index:40;
+display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.cart-bar .cnt{font-size:13px;color:var(--muted)}
+.cart-bar .tot{font-size:17px;font-weight:700;color:var(--accent)}
+.cart-bar .sp{flex:1}
+
+.modal{position:fixed;inset:0;background:rgba(16,33,29,.45);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:0}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 22px;max-width:520px;width:100%;box-shadow:0 -10px 40px rgba(0,0,0,.25);max-height:86vh;overflow:auto}
+.modal .box.lg{max-width:720px}
+@media (min-width:600px){.modal{align-items:center}.modal .box{border-radius:var(--radius);max-height:90vh}}
+.modal h3{margin:0 0 10px;font-size:16px}
+
+/* ອັບເດດຮອບ 19: ປຸ່ມເມນູຈຸດ (⋮ dropdown) ແທນການວາງ icon-btn ຫຼາຍໆອັນຕິດກັນ */
+.dd{position:relative;flex:none}
+.dd-toggle{border:none;background:none;cursor:pointer;font-size:19px;padding:6px 9px;border-radius:8px;color:var(--muted);line-height:1}
+.dd-toggle:hover{background:#eef2f0;color:var(--ink)}
+.dd-menu{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);min-width:180px;z-index:60;padding:6px;display:none}
+.dd-menu.show{display:block}
+.dd-item{display:flex;align-items:center;gap:9px;width:100%;border:none;background:none;text-align:left;padding:10px 11px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--ink)}
+.dd-item:hover{background:#f3f6f4}
+.dd-item.danger{color:#c0392b}
+
+/* ອັບເດດຮອບ 19: ລາຍການສິນຄ້າແບບກ່ອງ (card list) ແທນຕາຕະລາງ */
+.plist{display:flex;flex-direction:column;gap:8px}
+.plist .pcat-head{font-weight:700;color:var(--muted);font-size:12px;padding:10px 2px 2px;text-transform:uppercase;letter-spacing:.02em}
+.pitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
+.pitem .pi-cb{width:18px;height:18px;flex:none;margin:0}
+.pitem .pi-thumb{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#eef2f0;flex:none;display:block}
+.pitem .pi-thumb.noimg{display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+.pitem .pi-info{flex:1;min-width:0}
+.pitem .pi-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pitem .pi-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pitem .pi-price{color:var(--accent);font-weight:700;font-size:14px;margin-top:2px}
+.pitem .pi-stock{width:66px;flex:none}
+.pitem .pi-stock input{width:100%;text-align:right;padding:6px 7px;font-size:13px}
+
+/* ອັບເດດຮອບ 19: Carousel ສິນຄ້າຂາຍດີ ຢູ່ເທິງສຸດໜ້າ "ຂາຍເຄື່ອງ" */
+.bscar{position:relative;margin-bottom:12px}
+.bscar-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;-ms-overflow-style:none}
+.bscar-track::-webkit-scrollbar{display:none}
+.bscar-slide{scroll-snap-align:start;flex:none;width:76%;max-width:220px;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;border:none;padding:0;text-align:left;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.bscar-slide .bs-badge{position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#ff9f43,#ee5253);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;z-index:2}
+.bscar-slide .bs-thumb{width:100%;aspect-ratio:16/10;object-fit:cover;background:#eef2f0;display:block}
+.bscar-slide .bs-thumb.noimg{display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,#eef5f1,#e4ede8)}
+.bscar-slide .bs-info{padding:9px 11px 11px}
+.bscar-slide .bs-name{font-weight:700;font-size:13.5px;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bscar-slide .bs-price{color:var(--accent);font-weight:800;font-size:14px;margin-top:2px}
+.bscar-dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.bscar-dots span{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.bscar-dots span.on{background:var(--accent);width:16px;border-radius:4px}
+.bscar-title{font-size:12.5px;color:var(--muted);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:5px}
+.period-opt{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.period-opt:last-of-type{border-bottom:none}
+.period-opt input[type=radio]{width:19px;height:19px;accent-color:var(--accent);margin:0}
+.period-opt span{flex:1}
+.cart-line{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cart-line .nm{flex:1;font-size:13.5px}
+.cart-line .pr{font-size:12px;color:var(--muted)}
+.held-line{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.held-line .nm{flex:1;font-size:13.5px;font-weight:600}
+.held-line .meta{font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
+.held-line .tot{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+.qtybox{display:flex;align-items:center;gap:6px}
+.qtybox button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;line-height:1}
+.qtybox span{min-width:22px;text-align:center;font-weight:600;font-size:13.5px}
+.pay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.pay-opt{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;background:#fbfcfc;font-size:12.5px}
+.pay-opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700;color:var(--accent)}
+.split-fields{display:none;gap:8px;margin:-6px 0 12px}
+.split-fields.show{display:grid;grid-template-columns:1fr 1fr}
+.settings-box h2{margin:18px 0 10px;font-size:15px;font-weight:700}
+.close-income{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.close-income .ci{background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+.close-income .ci .k{font-size:12.5px;color:var(--muted)}
+.close-income .ci .v{font-size:17px;font-weight:800;color:var(--accent)}
+.close-income .hint{grid-column:1/-1;margin:0}
+/* ໜ້າກະຕ່າ: ໂຕໜັງສືໃຫຍ່ ອ່ານງ່າຍ ເຕັມຈໍ */
+#cartModal .box{max-width:640px;max-height:94vh;padding:20px 18px 24px;font-size:17px}
+#cartModal h3{font-size:20px;margin-bottom:12px}
+#cartModal .cart-line{padding:12px 0;gap:10px}
+#cartModal .cart-line .nm{font-size:17px;font-weight:600}
+#cartModal .cart-line .pr{font-size:14.5px;font-weight:400;margin-top:2px}
+#cartModal .qtybox{gap:8px}
+#cartModal .qtybox button{width:40px;height:40px;font-size:20px;border-radius:10px}
+#cartModal .qtybox span{min-width:28px;font-size:18px}
+#cartModal .icon-btn{font-size:18px;padding:6px 8px}
+#cartModal .row span{font-size:17px}
+#cartModal .tot{font-size:20px;font-weight:700;color:var(--accent)}
+#cartModal #modalTotal{font-size:24px;font-weight:800}
+#cartModal .fld{font-size:15px}
+#cartModal input,#cartModal select{font-size:17px;padding:12px}
+#cartModal .pay-opt{font-size:16px;padding:14px 4px}
+#cartModal .btn{font-size:17px;padding:14px 16px}
+/* ສ່ວນຫຼຸດແຕ່ລະເມນູ */
+.cart-item{border-bottom:1px solid var(--line);padding-bottom:10px}
+.cart-item .cart-line{border-bottom:none;padding-bottom:4px}
+.line-disc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.line-disc .lbl{font-size:14.5px;color:var(--muted)}
+#cartModal .line-disc input{width:110px;padding:8px 10px;font-size:16px}
+.disc-type{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.disc-type button{border:none;background:#fff;padding:8px 12px;font-family:inherit;font-size:15px;cursor:pointer;color:var(--muted)}
+.disc-type button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.line-disc .lt{margin-left:auto;text-align:right;font-size:16px;font-weight:700;white-space:nowrap}
+.line-disc .lt s{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.line-disc .lt.disc{color:var(--out)}
+
+/* tables */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.clickable-row{cursor:pointer}
+.clickable-row:hover{background:#f6f8f7}
+#sumBody tr.sel{background:var(--accent-soft)}
+#sumBody tr.sel td:first-child{font-weight:700;color:var(--accent)}
+th{background:#f8faf9;font-size:12px;color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.foot td{font-weight:700;background:#f8faf9;border-top:2px solid var(--line)}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.badge.ok{background:#dcf5e9;color:#0b5f47}
+.badge.no{background:#fdece4;color:#9a3412}
+.icon-btn{border:none;background:none;cursor:pointer;font-size:14px;padding:4px 7px;border-radius:7px;color:var(--muted)}
+.icon-btn:hover{background:#eef2f0;color:var(--ink)}
+
+/* ----- list-style menu (ໜ້າເມນູແບບລາຍການ) ----- */
+.menu-list{display:flex;flex-direction:column;margin-top:4px}
+.menu-row{display:flex;align-items:center;gap:12px;padding:14px 4px;border:none;border-bottom:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left;font:inherit;color:inherit}
+.menu-row:last-child{border-bottom:none}
+.menu-row:hover{background:#f8faf9}
+.menu-row .ic{font-size:19px;width:26px;text-align:center;flex:0 0 auto}
+.menu-row .lb{flex:1;font-size:14.5px;font-weight:600;color:var(--ink)}
+.menu-row .chev{color:var(--muted);font-size:17px;flex:0 0 auto}
+.menu-row[disabled]{cursor:not-allowed}
+.menu-row[disabled] .lb{color:var(--muted)}
+.menu-row[disabled] .tag{font-size:11px;color:var(--muted);background:#eef2f0;padding:3px 9px;border-radius:999px;flex:0 0 auto}
+
+/* summary cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.scard{background:var(--card);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.scard .label{font-size:12px;color:var(--muted)}
+.scard .val{font-size:18px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.scard.net .val{color:var(--accent)}
+.scard.neg .val{color:var(--out)}
+
+/* dashboard gauges */
+.gauge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.gauge{background:var(--card);border-radius:var(--radius);padding:10px 4px 12px;box-shadow:var(--shadow);border:1px solid var(--line);text-align:center}
+.gauge svg{display:block;margin:0 auto}
+.gauge .gval{font-size:13.5px;font-weight:700;fill:var(--ink)}
+.gauge .glabel{font-size:11.5px;color:var(--muted);margin-top:6px}
+.gauge .gdelta{font-size:11.5px;font-weight:700;margin-top:2px}
+.gauge .gdelta.up{color:var(--in)}
+.gauge .gdelta.down{color:var(--out)}
+.gauge .gdelta.flat{color:var(--muted)}
+
+.toast{
+position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);
+background:#16211d;color:#fff;padding:11px 18px;border-radius:11px;font-size:14px;opacity:0;
+transition:.25s;pointer-events:none;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.busy-spinner{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;z-index:200;pointer-events:none}
+.busy-spinner.show{display:flex}
+.busy-spinner .spin{width:40px;height:40px;border-radius:50%;border:4px solid rgba(15,122,90,.18);border-top-color:#0f7a5a;animation:spy .7s linear infinite;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+@keyframes spy{to{transform:rotate(360deg)}}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+details.sec{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+details.sec summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:'▸';color:var(--muted);font-size:13px}
+details.sec[open] summary::after{content:'▾'}
+details.sec summary:hover{background:#f8faf9}
+details.sec .sec-body{padding:0 16px 16px}
+details.sec .sec-body h2{margin:0 0 10px;font-size:14px;font-weight:700}
+details.inline{border:1px dashed var(--line);border-radius:10px;margin-top:4px;background:#fbfcfc}
+details.inline summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.inline summary::-webkit-details-marker{display:none}
+details.inline summary::after{content:'▸';font-size:11px}
+details.inline[open] summary::after{content:'▾'}
+details.inline .sec-body{padding:2px 12px 12px}
+/* ---------- ລັອກອິນ & ສິດ ---------- */
+.login-screen{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#0f7a5a,#0b5f47 55%,#083f30);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.login-screen.show{display:flex}
+.login-box{background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:26px 22px 22px;width:100%;max-width:380px}
+.login-box .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.login-box .brand img{width:46px;height:46px;border-radius:12px}
+.login-box h2{margin:0;font-size:19px}
+.login-box .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.login-box label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.login-box input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.login-box .btn{width:100%;margin-top:18px;padding:13px}
+.login-err{display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:#fdece4;color:#9a3412;font-size:13.5px}
+.login-err.show{display:block}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:46px}
+.pw-wrap button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;font-size:16px;padding:8px}
+.user-pick{display:flex;align-items:center;gap:6px;font-size:13px;flex:1 1 100%}
+.user-pick .who{background:rgba(255,255,255,.16);padding:7px 10px;border-radius:10px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.user-pick button{border:none;border-radius:10px;padding:7px 10px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;font-family:inherit;font-size:13px}
+.user-pick button:hover{background:rgba(255,255,255,.26)}
+#logoutBtn{margin-left:auto}
+.role-tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.role-tag.staff{background:#eef2f0;color:var(--muted)}
+.role-tag.off{background:#fdece4;color:#9a3412}
+body.role-staff .owner-only{display:none !important}
+body:not(.role-admin) .admin-only{display:none !important}
+@media (max-width:600px){
+.wrap{padding:12px}
+.branch-pick{width:100%}
+.grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="login-screen" id="loginScreen">
+<form class="login-box" id="loginForm" autocomplete="on">
+<div class="brand"><img src="icon-192.png" alt=""><div><h2 id="loginTitle">ເຂົ້າສູ່ລະບົບ</h2><div class="sub" id="loginSub">ລະບົບ POS ຂາຍເຄື່ອງ</div></div></div>
+<div id="setupNameRow" style="display:none">
+<label for="loginName">ຊື່ຂອງທ່ານ</label>
+<input type="text" id="loginName" placeholder="ເຊັ່ນ: ໄຫ່">
+</div>
+<label for="loginUser">ຊື່ຜູ້ໃຊ້</label>
+<input type="text" id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username">
+<label for="loginPass">ລະຫັດຜ່ານ</label>
+<div class="pw-wrap"><input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••"><button type="button" id="loginPassToggle" aria-label="ສະແດງລະຫັດຜ່ານ">👁️</button></div>
+<div class="hint" id="setupHint" style="display:none">ນີ້ແມ່ນບັນຊີ <b>ຜູ້ດູແລລະບົບ</b> ທຳອິດ — ເຫັນ ແລະ ຈັດການໄດ້ທຸກຮ້ານ. ລະຫັດຜ່ານຢ່າງໜ້ອຍ 6 ຕົວ.</div>
+<button type="submit" class="btn" id="loginBtn">ເຂົ້າສູ່ລະບົບ</button>
+<div class="login-err" id="loginErr"></div>
+</form>
+</div>
+<div class="wrap">
+<header class="top">
+<h1 id="shopTitle">🛍️ ຂາຍເຄື່ອງ</h1>
+<div class="branch-pick">
+<select id="shopSel" class="admin-only"></select>
+<select id="branchSel"></select>
+<div class="user-pick">
+<span class="who" id="userChip"></span>
+<button type="button" id="changePwBtn" title="ປ່ຽນລະຫັດຜ່ານ">🔑</button>
+<button type="button" id="settingsBtn" class="owner-only" title="ຕັ້ງຄ່າຮ້ານ, ສາຂາ & ບັນຊີ">⚙️</button>
+<button type="button" id="logoutBtn">ອອກ</button>
+</div>
+</div>
+</header>
+<div class="offline-banner" id="offlineBanner"></div>
+<div class="sticky-head">
+<div class="tabs" id="tabs">
+<button class="on" data-tab="pos">🛒 ຂາຍເຄື່ອງ</button>
+<button data-tab="products" class="owner-only">📦 ສິນຄ້າ</button>
+<button data-tab="summary">📊 ສະຫຼຸບ</button>
+<button data-tab="expenses">📒 ລົງບັນຊີ</button>
+<button data-tab="dashboard">📈 Dashboard</button>
+</div>
+</div>
+
+
+
+<!-- ===== POS ===== -->
+<section class="view on" id="view-pos">
+<div class="card">
+<h2>🛒 ເລືອກສິນຄ້າ <span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" id="heldBillsChip">🧾 ບິນລໍຖ້າ 0</span><span class="chip" id="paidBillsChip">✅ ບິນຈ່າຍແລ້ວ 0</span></span></h2>
+<div class="bscar" id="bestSellerCarousel" style="display:none">
+<div class="bscar-title">🔥 ສິນຄ້າຂາຍດີ (14 ມື້ຫຼ້າສຸດ)</div>
+<div class="bscar-track" id="bscarTrack"></div>
+<div class="bscar-dots" id="bscarDots"></div>
+</div>
+<div class="pos-top">
+<input type="text" id="posSearch" placeholder="🔍 ຄົ້ນຫາສິນຄ້າ...">
+</div>
+<div class="chip-row" id="catChips"></div>
+<div class="pgrid" id="posGrid"></div>
+<div class="empty" id="posEmpty" style="display:none">ບໍ່ພົບສິນຄ້າ</div>
+</div>
+</section>
+
+<!-- ===== PRODUCTS ===== -->
+<section class="view" id="view-products">
+
+<div class="card" id="prodMenuCard">
+<h2>📦 ສິນຄ້າ</h2>
+<div class="menu-list">
+<button type="button" class="menu-row" data-sub="list"><span class="ic">📋</span><span class="lb">ລາຍການສິນຄ້າ</span><span class="chev">›</span></button>
+<button type="button" class="menu-row" data-sub="categories"><span class="ic">🏷️</span><span class="lb">ໝວດໝູ່</span><span class="chev">›</span></button>
+<button type="button" class="menu-row" disabled><span class="ic">🎨</span><span class="lb">ຕົວແປງ</span><span class="tag">ກຳລັງພັດທະນາ</span></button>
+<button type="button" class="menu-row" disabled><span class="ic">💸</span><span class="lb">ສ່ວນຫຼຸດ</span><span class="tag">ກຳລັງພັດທະນາ</span></button>
+</div>
+</div>
+
+<div id="prodListSection" style="display:none">
+<button type="button" class="btn ghost sm prod-back" style="margin-bottom:10px">← ກັບຄືນ</button>
+
+<div class="card">
+<h2 id="prodFormTitle">➕ ເພີ່ມສິນຄ້າໃໝ່</h2>
+<form id="prodForm">
+<input type="hidden" id="pId">
+<label class="fld full">ຊື່ສິນຄ້າ
+<input type="text" id="pName" required placeholder="ເຊັ່ນ: ນ້ຳດື່ມ 500ml">
+</label>
+<label class="fld full" style="margin-top:10px">ລາຄາຂາຍ (ກີບ)
+<input type="text" id="pPrice" inputmode="decimal" placeholder="0" required>
+</label>
+<div class="hint" style="margin:6px 0 0">ພິມສັ້ນໄດ້: <b>5k</b> = 5,000 · <b>1.2m</b> = 1,200,000</div>
+
+<label class="fld" style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer">
+<input type="checkbox" id="pAddStock" style="width:18px;height:18px;margin:0">
+<span>📦 ເພີ່ມສະຕັອກເລີ່ມຕົ້ນ (ບໍ່ຈຳເປັນ — ເລືອກໃສ່ສະຕັອກ ຫຼື ບໍ່ໃສ່ກໍໄດ້)</span>
+</label>
+<div class="grid2" id="pStockFields" style="display:none;margin-top:8px">
+<label class="fld">ຈຳນວນສະຕັອກ
+<input type="text" id="pStockQty" inputmode="decimal" placeholder="0">
+</label>
+<label class="fld">ວັນທີເພີ່ມສະຕັອກ
+<input type="date" id="pStockDate">
+</label>
+</div>
+
+<details class="inline" style="margin-top:12px" id="prodMoreSec">
+<summary>➕ ລາຍລະອຽດເພີ່ມເຕີມ (ຮູບ, ໝວດ, ຫົວໜ່ວຍ, ສະຕັອກຕໍ່າສຸດ) — ບໍ່ຈຳເປັນ</summary>
+<div class="sec-body">
+<div class="grid2" style="margin-top:8px">
+<label class="fld">ໝວດ
+<select id="pCategory"><option value="">(ບໍ່ມີໝວດ)</option></select>
+</label>
+<label class="fld">ຫົວໜ່ວຍ
+<input type="text" id="pUnit" placeholder="ອັນ, ແກ້ວ, ຖົງ...">
+</label>
+<label class="fld">ສະຕັອກຕໍ່າສຸດ (ແຈ້ງເຕືອນ)
+<input type="text" id="pMinStock" inputmode="decimal" placeholder="0">
+</label>
+<label class="fld full">ຮູບສິນຄ້າ
+<input type="file" id="pImageFile" accept="image/*">
+</label>
+</div>
+<input type="hidden" id="pImageData">
+<div class="row" id="pImagePreviewWrap" style="margin-top:4px;display:none">
+<img class="img-preview" id="pImagePreview">
+<button type="button" class="btn ghost sm" id="pImageRemoveBtn">🗑️ ລຶບຮູບ</button>
+</div>
+</div>
+</details>
+
+<div class="row" style="margin-top:14px">
+<button type="submit" class="btn">ບັນທຶກສິນຄ້າ</button>
+<button type="button" class="btn ghost" id="prodCancelBtn" style="display:none">ຍົກເລີກແກ້ໄຂ</button>
+</div>
+</form>
+</div>
+
+<div class="card">
+<h2>📦 ລາຍການສິນຄ້າ &amp; ສະຕັອກ (<span id="stockBranchName"></span>) <span class="chip" id="prodCountChip" style="cursor:default">0</span></h2>
+<div class="row" id="prodBulkBar" style="display:none;margin-bottom:10px;background:#f3f6f4;border-radius:10px;padding:8px 12px">
+<span class="chip" id="prodBulkCount" style="cursor:default">ເລືອກ 0 ລາຍການ</span>
+<button type="button" class="btn sm" id="prodBulkOnBtn">🔓 ເປີດໃຊ້ທີ່ເລືອກ</button>
+<button type="button" class="btn warn sm" id="prodBulkOffBtn">🚫 ປິດທີ່ເລືອກ</button>
+<button type="button" class="btn ghost sm" id="prodBulkClearBtn">ຍົກເລີກການເລືອກ</button>
+</div>
+<label class="fld" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0 0 8px">
+<input type="checkbox" id="prodSelectAll" style="width:16px;height:16px;margin:0">
+<span style="font-size:13px;color:var(--muted)">ເລືອກທັງໝົດ</span>
+</label>
+<div id="prodBody" class="plist"></div>
+</div>
+
+
+</div>
+
+<div id="prodCategorySection" style="display:none">
+<button type="button" class="btn ghost sm prod-back" style="margin-bottom:10px">← ກັບຄືນ</button>
+<div class="card">
+<h2>🏷️ ໝວດສິນຄ້າ (<span id="categoryShopName"></span>)</h2>
+<div class="hint" style="margin:0 0 10px">ຈັດການໝວດສິນຄ້າຂອງຮ້ານ — ໃຊ້ຕອນເພີ່ມ/ແກ້ໄຂສິນຄ້າ ແລະ ຈັດກຸ່ມຢູ່ໜ້າຂາຍເຄື່ອງ</div>
+<div class="row">
+<input type="text" id="newCategoryName" placeholder="ຊື່ໝວດໃໝ່" style="max-width:260px">
+<button class="btn ghost sm" id="addCategoryBtn">➕ ເພີ່ມໝວດ</button>
+</div>
+<div class="tbl-scroll" style="margin-top:10px">
+<table><thead><tr><th>ຊື່ໝວດ</th><th></th></tr></thead><tbody id="categoryBody"></tbody></table>
+</div>
+</div>
+</div>
+
+</section>
+
+<!-- ===== EXPENSES ===== -->
+<section class="view" id="view-expenses">
+<div class="card">
+<h2>➕ ເພີ່ມລາຍຮັບ</h2>
+<div class="hint" style="margin:0 0 10px">ລາຍຮັບຈາກການຂາຍຖືກບັນທຶກອັດຕະໂນມັດແລ້ວ — ໃຊ້ຟອມນີ້ສຳລັບລາຍຮັບອື່ນໆ (ເຊັ່ນ: ເພີ່ມທຶນ, ຮັບຄືນໜີ້ສິນ)</div>
+<form id="incForm">
+<div class="grid2">
+<label class="fld">ວັນທີ
+<input type="date" id="iDate" required>
+</label>
+<label class="fld">ໝວດ
+<select id="iCategory"></select>
+</label>
+<label class="fld full">ລາຍການ
+<input type="text" id="iItem" placeholder="ຕົວຢ່າງ: ເພີ່ມທຶນຈາກເຈົ້າຂອງຮ້ານ">
+</label>
+<label class="fld">ຈຳນວນເງິນ (ກີບ)
+<input type="text" id="iAmount" inputmode="decimal" placeholder="0" required>
+</label>
+<label class="fld">ປະເພດຮັບເງິນ
+<select id="iPayType">
+<option value="cash">💵 ເງິນສົດ</option>
+<option value="transfer">🏦 ເງິນໂອນ</option>
+</select>
+</label>
+<label class="fld full">ໝາຍເຫດ
+<input type="text" id="iNote" placeholder="ບໍ່ຈຳເປັນ">
+</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="submit" class="btn">ບັນທຶກລາຍຮັບ</button>
+<span class="hint" style="margin:0">ສາຂາ: <b id="incBranchLabel"></b></span>
+</div>
+</form>
+</div>
+
+<div class="card">
+<h2>➖ ເພີ່ມລາຍຈ່າຍ</h2>
+<div class="hint" style="margin:0 0 10px">ໃຊ້ສຳລັບລົງລາຍຈ່າຍເທົ່ານັ້ນ</div>
+<form id="expForm">
+<div class="grid2">
+<label class="fld">ວັນທີ
+<input type="date" id="eDate" required>
+</label>
+<label class="fld">ໝວດ
+<select id="eCategory"></select>
+</label>
+<label class="fld full">ລາຍການ
+<input type="text" id="eItem" placeholder="ຕົວຢ່າງ: ຄ່ານ້ຳເດືອນນີ້">
+</label>
+<label class="fld">ຈຳນວນເງິນ (ກີບ)
+<input type="text" id="eAmount" inputmode="decimal" placeholder="0" required>
+</label>
+<label class="fld">ປະເພດຈ່າຍ
+<select id="ePayType">
+<option value="cash">💵 ເງິນສົດ</option>
+<option value="transfer">🏦 ເງິນໂອນ</option>
+</select>
+</label>
+<label class="fld full">ເປັນລາຍຈ່າຍຂອງ
+<select id="eOwner">
+<option value="">🤝 ລາຍຈ່າຍລວມ (ຫານ 2)</option>
+<option value="Yai">👤 Yai (ລົບຈາກລາຍຮັບ Yai)</option>
+<option value="Sing">👤 Sing (ລົບຈາກລາຍຮັບ Sing)</option>
+</select>
+</label>
+<label class="fld full">ໝາຍເຫດ
+<input type="text" id="eNote" placeholder="ບໍ່ຈຳເປັນ">
+</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="submit" class="btn">ບັນທຶກລາຍຈ່າຍ</button>
+<span class="hint" style="margin:0">ສາຂາ: <b id="expBranchLabel"></b></span>
+</div>
+</form>
+</div>
+
+<div class="card owner-only">
+<h2>🤝 ຈ່າຍສ່ວນແບ່ງກຳໄລ (Yai / Sing)</h2>
+<div class="hint" style="margin:0 0 10px">ລົງເງິນທີ່ເອົາອອກໄປໃຫ້ຫຸ້ນສ່ວນ — ລົບອອກຈາກເງິນສົດ/ເງິນໂອນຂອງຮ້ານ ແຕ່ບໍ່ນັບເປັນລາຍຈ່າຍຂອງຮ້ານ (ກຳໄລບໍ່ຫຼຸດຊ້ຳ)</div>
+<form id="payoutForm">
+<div class="grid2">
+<label class="fld">ວັນທີ
+<input type="date" id="poDate" required>
+</label>
+<label class="fld">ຈ່າຍໃຫ້
+<select id="poPartner">
+<option value="Yai">👤 Yai</option>
+<option value="Sing">👤 Sing</option>
+</select>
+</label>
+<label class="fld">ຈຳນວນເງິນ (ກີບ)
+<input type="text" id="poAmount" inputmode="decimal" placeholder="0" required>
+</label>
+<label class="fld">ຈ່າຍແບບໃດ
+<select id="poPayType">
+<option value="cash">💵 ເງິນສົດ</option>
+<option value="transfer">🏦 ເງິນໂອນ</option>
+</select>
+</label>
+<label class="fld full">ໝາຍເຫດ
+<input type="text" id="poNote" placeholder="ຕົວຢ່າງ: ສ່ວນແບ່ງເດືອນພະຈິກ">
+</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="submit" class="btn">🤝 ບັນທຶກການຈ່າຍສ່ວນແບ່ງ</button>
+<span class="hint" style="margin:0">ສາຂາ: <b id="poBranchLabel"></b></span>
+</div>
+</form>
+<div class="hint" style="margin:14px 0 6px;font-weight:700;color:var(--ink)">📊 ສະສົມທັງໝົດ (ສ່ວນແບ່ງ − ຈ່າຍແລ້ວ = ຍັງຄ້າງ)</div>
+<div id="poBalance"></div>
+</div>
+
+<div class="card owner-only">
+<h2>🏦 ຝາກທະນາຄານ</h2>
+<div class="hint" style="margin:0 0 10px">ເອົາເງິນສົດອອກຈາກຮ້ານ ເຂົ້າບັນຊີທະນາຄານ — ສະເພາະ admin/ຫົວໜ້າຮ້ານ</div>
+<form id="bankDepForm">
+<div class="grid2">
+<label class="fld">ວັນທີ
+<input type="date" id="bdDate" required>
+</label>
+<label class="fld">ຈຳນວນເງິນ (ກີບ)
+<input type="text" id="bdAmount" inputmode="decimal" placeholder="0" required>
+</label>
+<label class="fld full">ໝາຍເຫດ
+<input type="text" id="bdNote" placeholder="ບໍ່ຈຳເປັນ">
+</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="submit" class="btn">🏦 ຝາກທະນາຄານ</button>
+<span class="hint" style="margin:0">ສາຂາ: <b id="bdBranchLabel"></b></span>
+</div>
+</form>
+<div class="scard net" style="margin-top:14px;max-width:260px"><div class="label">🏦 ຍອດທະນາຄານສະສົມ</div><div class="val" id="bdTotalVal">0</div></div>
+<div class="tbl-scroll" style="margin-top:14px">
+<table><thead><tr><th>ວັນທີ</th><th style="text-align:right">ຈຳນວນ</th><th>ໝາຍເຫດ</th><th>ໂດຍ</th><th></th></tr></thead><tbody id="bdBody"></tbody></table>
+</div>
+<div class="empty" id="bdEmpty">ຍັງບໍ່ມີລາຍການຝາກທະນາຄານ</div>
+</div>
+
+<div class="card">
+<h2>📒 ລາຍຮັບ-ລາຍຈ່າຍລ່າສຸດ (60 ວັນ)</h2>
+<div class="cards" id="expCards"></div>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>ວັນທີ</th><th>ປະເພດ</th><th>ລາຍການ</th><th style="text-align:right">ຈຳນວນ</th><th></th></tr></thead>
+<tbody id="expBody"></tbody>
+</table>
+</div>
+<div class="empty" id="expEmpty">ຍັງບໍ່ມີລາຍການ</div>
+</div>
+</section>
+
+<!-- ===== SUMMARY ===== -->
+<section class="view" id="view-summary">
+<div class="card">
+<h2>📊 ສະຫຼຸບ <span class="chip" id="sumBranchChip" style="cursor:default"></span></h2>
+<label class="fld" style="margin-bottom:12px">ເລືອກວັນທີ (ມື້ / ເດືອນ / ປີ)
+<div style="display:flex;align-items:center;gap:8px;max-width:320px">
+<button type="button" class="btn ghost" id="sumDatePrev" style="flex:0 0 auto;padding:8px 14px">◀</button>
+<input type="date" id="sumDate" style="flex:1">
+<button type="button" class="btn ghost" id="sumDateNext" style="flex:0 0 auto;padding:8px 14px">▶</button>
+</div>
+</label>
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+<div style="font-size:13.5px;font-weight:700;color:var(--ink)" id="sumPeriodLabel"></div>
+<button type="button" class="btn ghost" id="sumPeriodBtn" style="padding:8px 14px;flex:0 0 auto">🗓️ ເລືອກໄລຍະເວລາ</button>
+</div>
+<div class="cards" id="sumCards"></div>
+<div class="hint" id="sumClosedNote" style="margin:-4px 0 10px;display:none"></div>
+<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:8px" id="sumDayLabel"></div>
+<div id="closeSection" style="border-top:1px solid var(--line);margin-top:12px;padding-top:14px">
+<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:10px">📒 ປິດບັນຊີປະຈຳວັນ</div>
+<div id="closeClosedSummary" style="display:none"></div>
+<div id="closeFormArea">
+<div id="closeIncomeInfo" class="close-income"></div>
+<div class="grid2" style="display:none">
+<label class="fld">ຮັບເງິນສົດ (ນັບຕົວຈິງ)
+<input type="text" id="closeCash" inputmode="decimal" placeholder="0">
+</label>
+<label class="fld">ຮັບເງິນໂອນ (ຕົວຈິງ)
+<input type="text" id="closeTransfer" inputmode="decimal" placeholder="0">
+</label>
+</div>
+<div class="hint" style="margin:12px 0 0;font-weight:700;color:var(--ink)">➖ ລາຍຈ່າຍ (ບໍ່ຈຳເປັນ — ກົດ "ບັນທຶກລາຍຈ່າຍ" ໄດ້ຫຼາຍລາຍການກ່ອນຈະລົງບັນຊີ)</div>
+<div class="grid2" style="margin-top:8px">
+<label class="fld">ໝວດລາຍຈ່າຍ
+<select id="closeExpCategory"></select>
+</label>
+<label class="fld">ຈຳນວນເງິນ (ກີບ)
+<input type="text" id="closeExpAmount" inputmode="decimal" placeholder="0">
+</label>
+<label class="fld">ຈ່າຍແບບໃດ
+<select id="closeExpPayType">
+<option value="cash">💵 ເງິນສົດ</option>
+<option value="transfer">🏦 ເງິນໂອນ</option>
+</select>
+</label>
+<label class="fld full">ເປັນລາຍຈ່າຍຂອງ
+<select id="closeExpOwner">
+<option value="">🤝 ລາຍຈ່າຍລວມ (ຫານ 2)</option>
+<option value="Yai">👤 Yai (ລົບຈາກລາຍຮັບ Yai)</option>
+<option value="Sing">👤 Sing (ລົບຈາກລາຍຮັບ Sing)</option>
+</select>
+</label>
+<label class="fld full">ລາຍການ / ໝາຍເຫດ
+<input type="text" id="closeExpNote" placeholder="ບໍ່ຈຳເປັນ">
+</label>
+</div>
+<div class="row" style="margin-top:10px">
+<button type="button" class="btn ghost" id="closeExpSaveBtn" style="flex:1">➕ ບັນທຶກລາຍຈ່າຍ</button>
+</div>
+<div id="closeExpList"></div>
+<div class="hint" id="closeStatus" style="margin:10px 0 0"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="closeDayBtn" style="flex:1">📒 ລົງບັນຊີ</button>
+</div>
+</div>
+</div>
+<div class="grid2" style="margin-top:10px">
+<div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">💰 ລາຍຮັບຕາມໝວດ</div>
+<div class="tbl-scroll"><table><thead><tr><th>ໝວດ</th><th style="text-align:right">ຍອດ</th></tr></thead><tbody id="sumIncomeCatBody"></tbody></table></div>
+</div>
+<div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">➖ ລາຍຈ່າຍຕາມໝວດ</div>
+<div class="tbl-scroll"><table><thead><tr><th>ໝວດ</th><th style="text-align:right">ຍອດ</th></tr></thead><tbody id="sumExpenseCatBody"></tbody></table></div>
+</div>
+</div>
+<div style="margin-top:14px">
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">👤 ຍອດຂາຍຕາມພະນັກງານ</div>
+<div class="tbl-scroll"><table><thead><tr><th>ພະນັກງານ</th><th style="text-align:right">ຍອດຂາຍ</th></tr></thead><tbody id="sumEmployeeBody"></tbody></table></div>
+</div>
+<div id="sumChart" style="margin:14px 0"></div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px" id="sumMonthLabel"></div>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>ວັນທີ</th><th>ສະຖານະ</th><th style="text-align:right">ຂາຍເງິນສົດ</th><th style="text-align:right">ຂາຍເງິນໂອນ</th><th style="text-align:right">ລາຍຈ່າຍ</th><th style="text-align:right">ກຳໄລສຸດທິ</th></tr></thead>
+<tbody id="sumBody"></tbody>
+</table>
+</div>
+<div class="empty" id="sumEmpty">ຍັງບໍ່ມີຂໍ້ມູນ</div>
+</div>
+</section>
+
+<!-- ===== DASHBOARD (ລົງບັນຊີ) ===== -->
+<section class="view" id="view-dashboard">
+<div class="card">
+<h2>📈 Dashboard ລົງບັນຊີ <span class="chip" id="dashBranchChip" style="cursor:default"></span></h2>
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
+<div class="row" style="align-items:center;gap:6px;flex:1;min-width:0">
+<button type="button" class="btn ghost sm" id="dashPeriodPrevBtn" title="ກ່ອນໜ້າ" style="display:none;padding:7px 10px;flex:none">◀</button>
+<div style="font-size:13.5px;font-weight:700;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="dashPeriodLabel"></div>
+<button type="button" class="btn ghost sm" id="dashPeriodNextBtn" title="ຕໍ່ໄປ" style="display:none;padding:7px 10px;flex:none">▶</button>
+</div>
+<button type="button" class="btn ghost" id="dashPeriodBtn" style="padding:8px 14px;flex:0 0 auto">🗓️ ເລືອກໄລຍະເວລາ</button>
+</div>
+<div class="gauge-row" id="dashGauges"></div>
+<div class="scard net" id="dashNetCard" style="margin-bottom:12px"></div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🤝 ແບ່ງລາຍຈ່າຍເທົ່າກັນ 2 ຄົນ ແລະ ສະຫຼຸບລາຍຮັບແຍກຄົນ (Yai / Sing)</div>
+<div id="dashSplitCard" style="margin-bottom:16px"></div>
+<div id="dashCashCard" style="margin-bottom:16px"></div>
+<div id="dashChart" style="margin:14px 0"></div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🍰 ສັດສ່ວນລາຍຮັບຕາມໝວດສິນຄ້າ</div>
+<div id="dashCatDonut" style="margin-bottom:16px"></div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🏷️ ແຍກຕາມໝວດ (ລາຍຮັບ/ລາຍຈ່າຍ)</div>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>ໝວດ</th><th style="text-align:right">ລາຍຮັບ</th><th style="text-align:right">ລາຍຈ່າຍ</th></tr></thead>
+<tbody id="dashCatBody"></tbody>
+</table>
+</div>
+<div class="empty" id="dashEmpty" style="display:none">ຍັງບໍ່ມີຂໍ້ມູນ</div>
+<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;margin-top:16px">📋 ຍອດຂາຍແຕ່ລະເມນູ</div>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>ເມນູ</th><th style="text-align:right">ຈຳນວນ</th><th style="text-align:right">ຍອດຂາຍ</th></tr></thead>
+<tbody id="dashProductBody"></tbody>
+</table>
+</div>
+<div class="empty" id="dashProductEmpty" style="display:none">ຍັງບໍ່ມີການຂາຍ</div>
+</div>
+</section>
+
+</div>
+
+<!-- ===== CART BAR ===== -->
+<div class="cart-bar" id="cartBar" style="display:none">
+<span class="cnt" id="cartCount">0 ລາຍການ</span>
+<span class="sp"></span>
+<span class="tot" id="cartTotal">0 ກີບ</span>
+<button class="btn" id="openCartBtn">ເບິ່ງກະຕ່າ</button>
+</div>
+
+<!-- ===== CART MODAL ===== -->
+<div class="modal" id="cartModal">
+<div class="box">
+<h3>🛒 ກະຕ່າສິນຄ້າ</h3>
+<div id="cartLines"></div>
+<div class="empty" id="cartEmptyMsg" style="display:none">ກະຕ່າວ່າງເປົ່າ</div>
+<div class="row" style="justify-content:space-between;margin-top:10px">
+<span style="font-weight:600">ລວມຍ່ອຍ</span>
+<span class="tot" id="modalSubtotal">0 ກີບ</span>
+</div>
+<label class="fld" style="margin-top:8px">🏷️ ສ່ວນຫຼຸດທັງບິນ (ກີບ)
+<input type="text" id="cartDiscount" inputmode="decimal" placeholder="0">
+</label>
+<div class="row" style="justify-content:space-between;margin-top:6px">
+<span style="font-weight:700">ລວມທັງໝົດ</span>
+<span class="tot" id="modalTotal">0 ກີບ</span>
+</div>
+<div style="font-size:15px;color:var(--muted);margin-top:12px">ປະເພດການຮັບເງິນ</div>
+<div class="pay-grid">
+<div class="pay-opt on" id="payCash" data-v="cash">💵 ເງິນສົດ</div>
+<div class="pay-opt" id="payTransfer" data-v="transfer">🏦 ເງິນໂອນ</div>
+<div class="pay-opt" id="paySplit" data-v="split">🔀 ແຍກຈ່າຍ</div>
+</div>
+<div class="split-fields" id="splitFields">
+<label class="fld">💵 ເງິນສົດ (ກີບ)
+<input type="text" id="splitCashAmount" inputmode="decimal" placeholder="0">
+</label>
+<label class="fld">🏦 ເງິນໂອນ (ກີບ)
+<input type="text" id="splitTransferAmount" inputmode="decimal" placeholder="0">
+</label>
+</div>
+<label class="fld">ພະນັກງານຂາຍ (ບໍ່ຈຳເປັນ)
+<select id="saleEmployee"><option value="">(ບໍ່ລະບຸ)</option></select>
+</label>
+<label class="fld">ໝາຍເຫດ (ບໍ່ຈຳເປັນ)
+<input type="text" id="saleNote">
+</label>
+<label class="fld">ຊື່ລູກຄ້າ / ຊື່ບິນ (ສຳລັບບັນທຶກລໍຖ້າ)
+<input type="text" id="holdCustomerName" placeholder="ເຊັ່ນ: ບິນລຸງແດງ">
+</label>
+<div class="row" style="margin-top:12px">
+<button class="btn ghost" id="closeCartBtn">ປິດ</button>
+<button class="btn ghost" id="holdBillBtn" style="flex:1">📝 ບັນທຶກລໍຖ້າ</button>
+<button class="btn" id="checkoutBtn" style="flex:1">✅ ຢືນຢັນການຂາຍ</button>
+</div>
+</div>
+</div>
+
+<!-- ອັບເດດຮອບ 19: Modal ທົ່ວໄປ ແທນ window.confirm/window.prompt (popup ເກົ່າຂອງ browser ທີ່ບໍ່ສວຍ) -->
+<div class="modal" id="genModal">
+<div class="box" style="max-width:420px">
+<h3 id="genModalTitle">ຢືນຢັນ</h3>
+<div id="genModalMsg" style="font-size:14.5px;color:var(--ink);line-height:1.5;white-space:pre-line"></div>
+<div id="genModalFields"></div>
+<div class="row" style="margin-top:16px">
+<button type="button" class="btn ghost" id="genModalCancel" style="flex:1">ຍົກເລີກ</button>
+<button type="button" class="btn" id="genModalOk" style="flex:1">ຕົກລົງ</button>
+</div>
+</div>
+</div>
+
+<!-- ===== SETTINGS MODAL (ຕັ້ງຄ່າຮ້ານ, ສາຂາ, ພະນັກງານ & ບັນຊີ) ===== -->
+<div class="modal" id="settingsModal">
+<div class="box lg settings-box">
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+<h3 style="margin:0">⚙️ ຕັ້ງຄ່າຮ້ານ, ສາຂາ, ພະນັກງານ &amp; ບັນຊີ</h3>
+<button type="button" class="icon-btn" id="closeSettingsX" aria-label="ປິດ" style="font-size:20px">✕</button>
+</div>
+<h2>🏪 ຮ້ານ</h2>
+<div class="row admin-only">
+<input type="text" id="newShopName" placeholder="ຊື່ຮ້ານໃໝ່" style="max-width:260px">
+<button class="btn ghost sm" id="addShopBtn">➕ ເພີ່ມຮ້ານ</button>
+</div>
+<div class="tbl-scroll" style="margin-top:10px">
+<table><thead><tr><th>ຊື່ຮ້ານ</th><th></th></tr></thead><tbody id="shopBody"></tbody></table>
+</div>
+
+<h2 style="margin-top:20px">🏬 ສາຂາ (<span id="branchShopName"></span>)</h2>
+<div class="row">
+<input type="text" id="newBranchName" placeholder="ຊື່ສາຂາໃໝ່" style="max-width:260px">
+<button class="btn ghost sm" id="addBranchBtn">➕ ເພີ່ມສາຂາ</button>
+</div>
+<div class="tbl-scroll" style="margin-top:10px">
+<table><thead><tr><th>ຊື່ສາຂາ</th><th></th></tr></thead><tbody id="branchBody"></tbody></table>
+</div>
+
+<h2 style="margin-top:20px">👤 ພະນັກງານ (<span id="employeeShopName"></span>)</h2>
+<div class="hint" style="margin:0 0 8px">ເພີ່ມລາຍຊື່ພະນັກງານເພື່ອເລືອກຕອນຂາຍ ແລະ ເບິ່ງຍອດຂາຍແຍກຕາມຄົນຢູ່ໜ້າສະຫຼຸບ</div>
+<div class="row">
+<input type="text" id="newEmployeeName" placeholder="ຊື່ພະນັກງານໃໝ່" style="max-width:260px">
+<button class="btn ghost sm" id="addEmployeeBtn">➕ ເພີ່ມພະນັກງານ</button>
+</div>
+<div class="tbl-scroll" style="margin-top:10px">
+<table><thead><tr><th>ຊື່ພະນັກງານ</th><th></th></tr></thead><tbody id="employeeBody"></tbody></table>
+</div>
+
+<h2 style="margin-top:20px">🔐 ບັນຊີເຂົ້າໃຊ້ແອັບ</h2>
+<div class="hint" style="margin:0 0 8px"><b>ເຈົ້າຂອງຮ້ານ</b>: ຈັດການໄດ້ທຸກຢ່າງໃນຮ້ານ. <b>ພະນັກງານ</b>: ຂາຍ, ບັນທຶກລາຍຮັບ-ລາຍຈ່າຍ, ປິດບັນຊີ — ບໍ່ສາມາດແກ້ສິນຄ້າ, ຕັ້ງຄ່າ ຫຼື ຍົກເລີກບິນ.</div>
+<div class="grid2" style="gap:8px">
+<input type="text" id="nuName" placeholder="ຊື່ (ເຊັ່ນ: ສົມ)">
+<input type="text" id="nuUser" placeholder="ຊື່ຜູ້ໃຊ້ (ອັງກິດ, ເຊັ່ນ: som)" autocapitalize="none" spellcheck="false">
+<input type="text" id="nuPass" placeholder="ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)" autocomplete="new-password">
+<select id="nuRole">
+<option value="staff">ພະນັກງານ</option>
+<option value="owner">ເຈົ້າຂອງຮ້ານ</option>
+<option value="admin" class="admin-only">ຜູ້ດູແລລະບົບ (ທຸກຮ້ານ)</option>
+</select>
+<select id="nuShop" class="admin-only"></select>
+</div>
+<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="addUserBtn">➕ ເພີ່ມບັນຊີ</button></div>
+<div class="tbl-scroll" style="margin-top:10px">
+<table><thead><tr><th>ຊື່</th><th>ຊື່ຜູ້ໃຊ້</th><th>ສິດ</th><th></th></tr></thead><tbody id="userBody"></tbody></table>
+</div>
+<div class="row" style="margin-top:16px">
+<button class="btn ghost" id="closeSettingsBtn" style="flex:1">ປິດ</button>
+</div>
+</div>
+</div>
+
+<!-- ===== HELD BILLS MODAL ===== -->
+<div class="modal" id="heldBillsModal">
+<div class="box">
+<h3>🧾 ບິນລໍຖ້າ</h3>
+<div id="heldBillsList"></div>
+<div class="empty" id="heldBillsEmpty" style="display:none">ບໍ່ມີບິນລໍຖ້າ</div>
+<div class="row" style="margin-top:12px">
+<button class="btn ghost" id="closeHeldBillsBtn" style="flex:1">ປິດ</button>
+</div>
+</div>
+</div>
+
+<!-- ===== PAID BILLS MODAL ===== -->
+<div class="modal" id="paidBillsModal">
+<div class="box">
+<h3>✅ ບິນຈ່າຍແລ້ວ</h3>
+<div class="row" style="align-items:center;gap:6px;margin-bottom:10px">
+<button type="button" class="btn ghost" id="paidBillsDatePrev" style="flex:0 0 auto;padding:8px 14px">◀</button>
+<input type="date" id="paidBillsDate" style="flex:1">
+<button type="button" class="btn ghost" id="paidBillsDateNext" style="flex:0 0 auto;padding:8px 14px">▶</button>
+</div>
+<div id="paidBillsList"></div>
+<div class="empty" id="paidBillsEmpty" style="display:none">ຍັງບໍ່ມີບິນຈ່າຍແລ້ວ</div>
+<div class="row" style="margin-top:12px">
+<button class="btn ghost" id="closePaidBillsBtn" style="flex:1">ປິດ</button>
+</div>
+</div>
+</div>
+
+<!-- ===== SALE DETAIL MODAL ===== -->
+<div class="modal" id="saleDetailModal">
+<div class="box lg">
+<h3>🧾 ລາຍລະອຽດບິນ</h3>
+<div id="saleDetailMeta" style="font-size:12.5px;color:var(--muted);margin-bottom:8px"></div>
+<div id="saleDetailLines"></div>
+<div id="saleDetailSplit" style="display:none;font-size:12.5px;color:var(--muted);margin-top:8px"></div>
+<div id="saleDetailDiscount" style="display:none;font-size:12.5px;color:var(--muted);margin-top:4px"></div>
+<div class="row" style="justify-content:space-between;margin-top:10px">
+<span style="font-weight:600">ລວມທັງໝົດ</span>
+<span class="tot" id="saleDetailTotal">0 ກີບ</span>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="btn ghost" id="closeSaleDetailBtn" style="flex:1">ປິດ</button>
+</div>
+</div>
+</div>
+
+<!-- ===== PERIOD SELECT MODAL ===== -->
+<div class="modal" id="periodModal">
+<div class="box">
+<h3>ເລືອກໄລຍະເວລາ</h3>
+<label class="period-opt"><input type="radio" name="periodOpt" value="today"><span>ມື້ນີ້</span></label>
+<label class="period-opt"><input type="radio" name="periodOpt" value="week"><span>ອາທິດນີ້</span></label>
+<label class="period-opt"><input type="radio" name="periodOpt" value="month"><span>ເດືອນນີ້</span></label>
+<label class="period-opt"><input type="radio" name="periodOpt" value="year"><span>ປີນີ້</span></label>
+<label class="period-opt"><input type="radio" name="periodOpt" value="custom"><span>ກຳນົດເອງ</span></label>
+<div id="customPeriodFields" style="display:none;margin-top:4px">
+<div class="grid2">
+<label class="fld">ຈາກວັນທີ
+<input type="date" id="periodFrom">
+</label>
+<label class="fld">ຫາວັນທີ
+<input type="date" id="periodTo">
+</label>
+</div>
+</div>
+<div class="row" style="margin-top:16px">
+<button class="btn ghost" id="periodCancelBtn" style="flex:1">ຍົກເລີກ</button>
+<button class="btn" id="periodApplyBtn" style="flex:1">ນຳໃຊ້</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="busy-spinner" id="busySpinner"><div class="spin"></div></div>
+
+<script>
+(function(){
+"use strict";
+
+var STATE = { shops: [], branches: [], products: [], productCategories: [], stock: [], employees: [], expenseCategories: [], incomeCategories: [], bankDeposits: [], currentShop: null, currentBranch: null, cart: [], catFilter: '', editingProductId: null, sumPeriod: { type: 'today', from: null, to: null }, dashPeriod: { type: 'today', from: null, to: null }, heldBills: [], resumingHeldBillId: null, paidTodayCount: 0, closeFormOpenDate: null };
+
+function shopBranches(){ return STATE.branches.filter(function(b){ return b.ShopID === STATE.currentShop; }); }
+function shopProducts(){ return STATE.products.filter(function(p){ return p.ShopID === STATE.currentShop; }); }
+function shopProductCategories(){ return STATE.productCategories.filter(function(c){ return c.ShopID === STATE.currentShop; }); }
+function shopEmployees(){ return STATE.employees.filter(function(e){ return e.ShopID === STATE.currentShop; }); }
+function employeeName(id){
+  if (!id) return '';
+  for (var i = 0; i < STATE.employees.length; i++) { if (STATE.employees[i].ID === id) return STATE.employees[i].Name; }
+  return '';
+}
+
+/* ---------- utils ---------- */
+function $(id){ return document.getElementById(id); }
+
+function parseAmount(v){
+  var raw = String(v || '').trim().replace(/,/g, '');
+  if (!raw) return 0;
+  var last = raw.charAt(raw.length - 1).toLowerCase();
+  var mult = 1, numPart = raw;
+  if (last === 'k') { mult = 1000; numPart = raw.substring(0, raw.length - 1); }
+  else if (last === 'm') { mult = 1000000; numPart = raw.substring(0, raw.length - 1); }
+  var n = parseFloat(numPart);
+  if (isNaN(n)) return 0;
+  return Math.round(n * mult);
+}
+
+function fmt(n){
+  n = Math.round(Number(n) || 0);
+  var neg = n < 0; if (neg) n = -n;
+  var s = String(n), out = '', cnt = 0;
+  for (var i = s.length - 1; i >= 0; i--) {
+    out = s.charAt(i) + out; cnt++;
+    if (cnt % 3 === 0 && i !== 0) out = ',' + out;
+  }
+  return (neg ? '-' : '') + out;
+}
+
+/* ຈັດຕົ້ນເລກທີ່ພິມໃສ່ຊ່ອງຕົວເລກໃຫ້ມີຈຸດຄັ່ນພັນອັດຕະໂນມັດ (ຍັງພິມ k/m ຫຼື ຈຸດທົດສະນິຍົມໄດ້ປົກກະຕິ) */
+function liveFormatAmount(e){
+  var el = e.target;
+  var v = el.value;
+  if (!v || /[kKmM.]/.test(v)) return; // ປ່ອຍໃຫ້ພິມ shorthand/ຈຸດທົດສະນິຍົມສຳເລັດກ່ອນ
+  var raw = v.replace(/,/g, '');
+  if (!/^\d+$/.test(raw)) return;
+  var cursorFromEnd = v.length - el.selectionStart;
+  var formatted = fmt(parseInt(raw, 10));
+  if (formatted === v) return;
+  el.value = formatted;
+  var pos = formatted.length - cursorFromEnd;
+  if (pos < 0) pos = 0; if (pos > formatted.length) pos = formatted.length;
+  try { el.setSelectionRange(pos, pos); } catch (err) {}
+}
+function finalizeFormatAmount(e){
+  var el = e.target;
+  if (!el.value) return;
+  var n = parseAmount(el.value);
+  el.value = n ? fmt(n) : '';
+}
+function attachAmountFormatting(ids){
+  ids.forEach(function(id){
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', liveFormatAmount);
+    el.addEventListener('blur', finalizeFormatAmount);
+  });
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+
+/* setBusy ໃຊ້ counter (ບໍ່ແມ່ນ boolean) ເພາະບາງຈຸດເອີ້ນ run() ຫຼາຍອັນຊ້ອນກັນ (ເຊັ່ນ ເປີດກ່ອງຕັ້ງຄ່າ) —
+   ຖ້າໃຊ້ boolean ຄຳຮ້ອງຂໍທຳອິດທີ່ສຳເລັດກ່ອນຈະໄປປົດລັອກໜ້າຈໍທັງໆທີ່ຄຳຮ້ອງຂໍອື່ນຍັງຄ້າງຢູ່ */
+var BUSY_COUNT_ = 0;
+function setBusy(b){
+  BUSY_COUNT_ = Math.max(0, BUSY_COUNT_ + (b ? 1 : -1));
+  var busy = BUSY_COUNT_ > 0;
+  document.body.style.opacity = busy ? '.65' : '1';
+  document.body.style.pointerEvents = busy ? 'none' : 'auto';
+  var sp = document.getElementById('busySpinner');
+  if (sp) sp.classList.toggle('show', busy);
+}
+
+var API_URL = 'https://script.google.com/macros/s/AKfycbyd7PCqS6S62VdY6OBoMv7_KgU8_sr2Ujpb24GJFAKY6yyXcBoLNY6-Qd3wuxrS2L4S/exec';
+/* ຖ້າ server ບໍ່ຕອບພາຍໃນເວລານີ້ (ວິນາທີ), ຍົກເລີກການຮ້ອງຂໍເອງ ແລ້ວປົດລັອກໜ້າຈໍ+ແຈ້ງເຕືອນ
+   ແທນທີ່ຈະຄ້າງລໍບໍ່ມີກຳນົດ (ແກ້ບັນຫາ "ກົດແລ້ວຄ້າງ" ເວລາເຄືອຂ່າຍ/server ຊ້າຫຼືບໍ່ຕອບ) */
+var REQUEST_TIMEOUT_MS = 30000;
+
+/* ອັບເດດຮອບ 16: ເພີ່ມ opts.silentNetworkError (ບໍ່ສະແດງ toast ເວລາເນັດຂາດ ເພາະຜູ້ເອີ້ນຈະຈັດການເອງ ເຊັ່ນ ບັນທຶກລໍຖ້າສົ່ງ)
+   ແລະ onFail ຕອນນີ້ຮັບ argument ທີ 2 (isNetworkErr=true) ເພື່ອໃຫ້ຜູ້ເອີ້ນແຍກອອກລະຫວ່າງ "ເນັດ/server ຂາດ" (ຄວນເກັບລໍຖ້າສົ່ງໄດ້)
+   ກັບ "server ຕອບ error ທຸລະກິດ" (ຂໍ້ມູນຜິດ, ບໍ່ຄວນສົ່ງຊ້ຳ) */
+/* ອັບເດດຮອບ 14: ເພີ່ມ opts.silent — ຂ້າມ setBusy() (ບໍ່ມືດໜ້າຈໍ/ບໍ່ສະແດງ spinner) ສຳລັບການເອີ້ນທີ່ແລ່ນ
+   ຢູ່ເບື້ອງຫຼັງໂດຍບໍ່ຕ້ອງການໃຫ້ຜູ້ໃຊ້ລໍ (ເຊັ່ນ ການດຶງຂໍ້ມູນໃໝ່ຫຼັງສະແດງຂໍ້ມູນທີ່ແຄັດໄວ້ແລ້ວຕອນເປີດແອັບ —
+   ແກ້ບັນຫາ "ໜ້າມັນໂຫຼດດົນ" ທີ່ໜ້າຈໍຄ້າງມືດຍ້ອນລໍ server ທັງໆທີ່ມີຂໍ້ມູນເກົ່າສະແດງຢູ່ແລ້ວໃຫ້ໃຊ້ງານໄດ້) */
+function run(fnName, args, onOk, onFail, opts){
+  opts = opts || {};
+  if (!opts.silent) setBusy(true);
+  var timedOut = false;
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = setTimeout(function(){ timedOut = true; if (ctrl) ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fnName, args: args || [], token: SESSION ? SESSION.token : '' }),
+    signal: ctrl ? ctrl.signal : undefined
+  })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      clearTimeout(timer);
+      if (!opts.silent) setBusy(false);
+      if (res && res.ok) { if (onOk) onOk(res.result); }
+      else if (res && res.auth) { endSession(); showLogin(res.error); if (onFail) onFail(res.error, false); }
+      else { var msg = (res && res.error) || 'ມີຂໍ້ຜິດພາດ'; if (!opts.silent) toast('❌ ' + msg); if (onFail) onFail(msg, false); }
+    })
+    .catch(function(err){
+      clearTimeout(timer);
+      if (!opts.silent) setBusy(false);
+      var msg = timedOut ? 'ເຊື່ອມຕໍ່ຊ້າເກີນໄປ, ກະລຸນາລອງໃໝ່' : (err && err.message ? err.message : err);
+      if (!opts.silentNetworkError && !opts.silent) toast('❌ ' + msg);
+      if (onFail) onFail(msg, true);
+    });
+}
+
+/* ---------- cache ຊົ່ວຄາວສຳລັບ getRecentData/getMonthData (ແກ້ "ແອັບຊ້າຕອນສະຫຼັບໜ້າ" — ໜ້າ ສະຫຼຸບ/ລົງບັນຊີ/Dashboard ເຄີຍເອີ້ນ server ໃໝ່ທຸກຄັ້ງທີ່ສະຫຼັບໄປມາ ທັງໆທີ່ຂໍ້ມູນບໍ່ປ່ຽນ) ---------- */
+var DATA_CACHE_ = {};
+var DATA_CACHE_TTL_MS = 20000;
+function runCached(fnName, args, onOk, onFail){
+  var key = fnName + ':' + JSON.stringify(args || []);
+  var hit = DATA_CACHE_[key];
+  if (hit && (Date.now() - hit.ts) < DATA_CACHE_TTL_MS) { onOk(hit.data); return; }
+  run(fnName, args, function(data){
+    DATA_CACHE_[key] = { data: data, ts: Date.now() };
+    onOk(data);
+  }, onFail);
+}
+/** ລຶບ cache ທັງໝົດ — ເອີ້ນທຸກຄັ້ງຫຼັງມີການຂາຍ/ຍົກເລີກບິນ/ບັນທຶກລາຍຮັບ-ລາຍຈ່າຍ/ລົງບັນຊີ ເພື່ອໃຫ້ຂໍ້ມູນຮອບຕໍ່ໄປສົດສະເໝີ */
+function invalidateDataCache(){ DATA_CACHE_ = {}; }
+
+/* ---------- ອັບເດດຮອບ 17: ໜ້າ ສະຫຼຸບ/ລົງບັນຊີ/Dashboard/ບິນລໍຖ້າ/ບິນຈ່າຍແລ້ວ ຍັງຊ້າ ເພາະແຕ່ລະຄັ້ງທີ່ສະຫຼັບ
+   ໄປໜ້ານັ້ນ (ຖ້າເກີນ 20 ວິ ຫຼື ເປັນຄັ້ງທຳອິດ) ຕ້ອງລໍ server ຕອບກັບ (Apps Script ປົກກະຕິໃຊ້ 1-4 ວິນາທີ ຕໍ່ຄັ້ງ
+   ບໍ່ວ່າຂໍ້ມູນຈະໜ້ອຍປານໃດ — ເປັນຄ່າໃຊ້ຈ່າຍພື້ນຖານຂອງ Apps Script ເອງ) ແລະ ໜ້າຈໍຄ້າງລໍລະຫວ່າງນັ້ນ. ແກ້ແບບດຽວກັບ
+   bootFromCacheThenNetwork: ຈື່ຜົນຄັ້ງລ່າສຸດໄວ້ໃນເຄື່ອງ (localStorage) ແລ້ວສະແດງທັນທີ ບໍ່ລໍ server, ຄ່ອຍດຶງ
+   ຂໍ້ມູນໃໝ່ມາອັບເດດງຽບໆເບື້ອງຫຼັງ (ບໍ່ມືດໜ້າຈໍ), render ຄືນສະເພາະເວລາຂໍ້ມູນປ່ຽນແທ້ */
+function ledgerCacheKey_(fnName, args){
+  return 'syposLedgerCacheV1:' + (SESSION ? SESSION.user.id : '') + ':' + fnName + ':' + JSON.stringify(args || []);
+}
+function loadLedgerCache_(fnName, args){
+  try { var raw = localStorage.getItem(ledgerCacheKey_(fnName, args)); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function saveLedgerCache_(fnName, args, data){
+  try { localStorage.setItem(ledgerCacheKey_(fnName, args), JSON.stringify(data)); } catch (e) {}
+}
+function runCachedThenRefresh(fnName, args, renderFn){
+  var key = fnName + ':' + JSON.stringify(args || []);
+  var memHit = DATA_CACHE_[key];
+  var memFresh = memHit && (Date.now() - memHit.ts) < DATA_CACHE_TTL_MS;
+  var cached = memFresh ? memHit.data : loadLedgerCache_(fnName, args);
+  var cachedStr = null;
+  if (cached) { try { renderFn(cached); cachedStr = JSON.stringify(cached); } catch (e) {} }
+  if (memFresh) return; // ຫາກໍ່ດຶງມາບໍ່ດົນ (ພາຍໃນ 20 ວິ) ບໍ່ຕ້ອງເອີ້ນ server ຊ້ຳ
+  run(fnName, args, function(data){
+    DATA_CACHE_[key] = { data: data, ts: Date.now() };
+    saveLedgerCache_(fnName, args, data);
+    if (JSON.stringify(data) !== cachedStr) renderFn(data);
+  }, null, { silent: !!cached });
+}
+
+/* ຮອບ 22: ລຶບບິນແລ້ວໃຫ້ຫາຍທັນທີ (optimistic) — ແກ້ຂໍ້ມູນທີ່ແຄັດໄວ້ (ໜ່ວຍຄວາມຈຳ + localStorage) ໃຫ້ບິນນັ້ນຫາຍໄປເລີຍ
+   ເພື່ອບໍ່ໃຫ້ກັບມາກະພິບຕອນເປີດຄືນ ຫຼືຕອນຂໍ້ມູນເກົ່າສະແດງກ່ອນ server ຕອບ */
+function purgeFromCaches_(fnName, mutate){
+  Object.keys(DATA_CACHE_).forEach(function(k){
+    if (k.indexOf(fnName + ':') === 0 && DATA_CACHE_[k]) { try { mutate(DATA_CACHE_[k].data); } catch (e) {} }
+  });
+  try {
+    var pre = 'syposLedgerCacheV1:' + (SESSION ? SESSION.user.id : '') + ':' + fnName + ':';
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(pre) === 0) {
+        var d = JSON.parse(localStorage.getItem(k));
+        mutate(d);
+        localStorage.setItem(k, JSON.stringify(d));
+      }
+    }
+  } catch (e) {}
+}
+function purgeSaleFromCaches_(saleId){
+  var m = function(d){
+    if (!d) return;
+    if (d.sales) d.sales = d.sales.filter(function(s){ return s.ID !== saleId; });
+    if (d.items) d.items = d.items.filter(function(it){ return it.SaleID !== saleId; });
+  };
+  purgeFromCaches_('getRecentData', m);
+  purgeFromCaches_('getMonthData', m);
+}
+function purgeHeldFromCaches_(heldId){
+  purgeFromCaches_('getHeldBills', function(d){
+    if (!Array.isArray(d)) return;
+    for (var i = d.length - 1; i >= 0; i--) if (d[i].ID === heldId) d.splice(i, 1);
+  });
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.remove('on'); });
+    document.querySelectorAll('section.view').forEach(function(s){ s.classList.remove('on'); });
+    btn.classList.add('on');
+    $('view-' + btn.getAttribute('data-tab')).classList.add('on');
+    if (btn.getAttribute('data-tab') === 'summary') renderSummary();
+    if (btn.getAttribute('data-tab') === 'products') { showProductsSubView('menu'); renderProducts(); }
+    if (btn.getAttribute('data-tab') === 'expenses') { $('expBranchLabel').textContent = branchName(STATE.currentBranch); $('incBranchLabel').textContent = branchName(STATE.currentBranch); $('bdBranchLabel').textContent = branchName(STATE.currentBranch); $('poBranchLabel').textContent = branchName(STATE.currentBranch); renderExpenses(); renderBankDeposits(); renderPayoutBalance(); }
+    if (btn.getAttribute('data-tab') === 'dashboard') renderDashboard();
+  });
+});
+
+/* ---------- ໜ້າເມນູ "📦 ສິນຄ້າ": ລາຍການສິນຄ້າ / ໝວດໝູ່ ---------- */
+function showProductsSubView(view){
+  $('prodMenuCard').style.display = view === 'menu' ? '' : 'none';
+  $('prodListSection').style.display = view === 'list' ? '' : 'none';
+  $('prodCategorySection').style.display = view === 'categories' ? '' : 'none';
+  if (view === 'list') renderProducts();
+  if (view === 'categories') renderCategoryManage();
+}
+document.querySelectorAll('.menu-row[data-sub]').forEach(function(btn){
+  btn.addEventListener('click', function(){ showProductsSubView(btn.getAttribute('data-sub')); });
+});
+document.querySelectorAll('.prod-back').forEach(function(btn){
+  btn.addEventListener('click', function(){ showProductsSubView('menu'); });
+});
+
+/* ---------- shop ---------- */
+function shopName(id){
+  for (var i = 0; i < STATE.shops.length; i++) if (STATE.shops[i].ID === id) return STATE.shops[i].Name;
+  return '-';
+}
+
+function renderShopSelect(){
+  var sel = $('shopSel');
+  sel.innerHTML = '';
+  STATE.shops.forEach(function(s){
+    var o = document.createElement('option');
+    o.value = s.ID; o.textContent = s.Name;
+    sel.appendChild(o);
+  });
+  var exists = STATE.shops.some(function(s){ return s.ID === STATE.currentShop; });
+  if (!exists) STATE.currentShop = STATE.shops.length ? STATE.shops[0].ID : null;
+  sel.value = STATE.currentShop || '';
+  $('shopTitle').textContent = STATE.currentShop ? ('🛍️ ຂາຍເຄື່ອງ ' + shopName(STATE.currentShop)) : '🛍️ ຂາຍເຄື່ອງ';
+}
+
+$('shopSel').addEventListener('change', function(){
+  STATE.currentShop = this.value;
+  $('shopTitle').textContent = STATE.currentShop ? ('🛍️ ຂາຍເຄື່ອງ ' + shopName(STATE.currentShop)) : '🛍️ ຂາຍເຄື່ອງ';
+  STATE.currentBranch = null;
+  STATE.cart = [];
+  STATE.resumingHeldBillId = null;
+  $('cartDiscount').value = '';
+  renderBranchSelect();
+  renderCart();
+  renderProductCategorySelect();
+  renderCategoryManage();
+  renderCatChips();
+  renderPOS();
+  renderProducts();
+  renderBranches();
+  renderShops();
+  renderTodaySales();
+  renderHeldChip();
+  renderUserShopSelect();
+  if ($('settingsModal').classList.contains('show')) renderUsers();
+  $('expBranchLabel').textContent = branchName(STATE.currentBranch);
+  $('incBranchLabel').textContent = branchName(STATE.currentBranch);
+});
+
+/* ---------- branch ---------- */
+function branchName(id){
+  for (var i = 0; i < STATE.branches.length; i++) if (STATE.branches[i].ID === id) return STATE.branches[i].Name;
+  return '-';
+}
+
+function renderBranchSelect(){
+  var sel = $('branchSel');
+  sel.innerHTML = '';
+  var list = shopBranches();
+  list.forEach(function(b){
+    var o = document.createElement('option');
+    o.value = b.ID; o.textContent = b.Name;
+    sel.appendChild(o);
+  });
+  var exists = list.some(function(b){ return b.ID === STATE.currentBranch; });
+  if (!exists) STATE.currentBranch = list.length ? list[0].ID : null;
+  sel.value = STATE.currentBranch || '';
+}
+
+$('branchSel').addEventListener('change', function(){
+  STATE.currentBranch = this.value;
+  STATE.cart = [];
+  STATE.resumingHeldBillId = null;
+  $('cartDiscount').value = '';
+  renderCart();
+  renderPOS();
+  renderProducts();
+  renderTodaySales();
+  renderHeldChip();
+});
+
+/* ---------- boot ---------- */
+function onBoot(data){
+  if (data.me && SESSION) { SESSION.user = data.me; saveSession(); applyRole(); }
+  STATE.shops = data.shops || [];
+  STATE.branches = data.branches || [];
+  STATE.products = data.products || [];
+  STATE.productCategories = data.productCategories || [];
+  STATE.stock = data.stock || [];
+  STATE.employees = data.employees || [];
+  STATE.expenseCategories = data.expenseCategories || [];
+  STATE.incomeCategories = data.incomeCategories || [];
+  STATE.bankDeposits = data.bankDeposits || [];
+
+  renderShopSelect();
+  renderBranchSelect();
+
+  renderUserShopSelect();
+  if (!STATE.shops.length) {
+    toast(isAdmin() ? 'ກະລຸນາເພີ່ມຮ້ານກ່ອນ ທີ່ແຖບ 📦 ສິນຄ້າ' : 'ບັນຊີນີ້ຍັງບໍ່ໄດ້ຜູກກັບຮ້ານ');
+  } else if (!shopBranches().length) {
+    toast('ກະລຸນາເພີ່ມສາຂາກ່ອນ ທີ່ແຖບ 📦 ສິນຄ້າ');
+  }
+  renderProductCategorySelect();
+  renderCategoryManage();
+  renderEmployeeSelect();
+  renderEmployeeManage();
+  renderExpenseCategorySelect();
+  renderIncomeCategorySelect();
+  renderCatChips();
+  renderPOS();
+  renderProducts();
+  renderBranches();
+  renderShops();
+  renderTodaySales();
+  refreshHeldBills();
+  $('eDate').value = todayStr();
+  $('iDate').value = todayStr();
+  $('bdDate').value = todayStr();
+  $('poDate').value = todayStr();
+  $('pStockDate').value = todayStr();
+  if (!$('sumDate').value) $('sumDate').value = todayStr();
+  $('expBranchLabel').textContent = branchName(STATE.currentBranch);
+  $('incBranchLabel').textContent = branchName(STATE.currentBranch);
+  $('bdBranchLabel').textContent = branchName(STATE.currentBranch);
+}
+
+function todayStr(){
+  var d = new Date();
+  var mm = String(d.getMonth() + 1); if (mm.length < 2) mm = '0' + mm;
+  var dd = String(d.getDate()); if (dd.length < 2) dd = '0' + dd;
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+
+function monthStr(){
+  var d = new Date();
+  var mm = String(d.getMonth() + 1); if (mm.length < 2) mm = '0' + mm;
+  return d.getFullYear() + '-' + mm;
+}
+
+var BOOTSTRAP_CACHE_KEY = 'syposBootstrapCacheV1';
+function bootstrapCacheKey(){ return BOOTSTRAP_CACHE_KEY + ':' + (SESSION ? SESSION.user.id : ''); }
+function loadCachedBootstrap(){
+  try {
+    var raw = localStorage.getItem(bootstrapCacheKey());
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function saveCachedBootstrap(data){
+  try { localStorage.setItem(bootstrapCacheKey(), JSON.stringify(data)); } catch (e) {}
+}
+
+function reloadAll(after, opts){
+  run('getBootstrap', [], function(data){ onBoot(data); saveCachedBootstrap(data); syncOfflineQueue(); if (after) after(); }, null, opts);
+}
+
+/** ຈື່ຊື່ພະນັກງານທີ່ເລືອກລ່າສຸດໄວ້ຢູ່ເຄື່ອງ (ໂທລະສັບ/browser) ນີ້ ເພື່ອບໍ່ຕ້ອງເລືອກຊ້ຳທຸກຄັ້ງທີ່ຂາຍ */
+var SAVED_EMPLOYEE_KEY = 'syposSavedEmployeeV1';
+function loadSavedEmployee(){
+  try {
+    var raw = localStorage.getItem(SAVED_EMPLOYEE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function saveSelectedEmployee(shopId, employeeId){
+  try { localStorage.setItem(SAVED_EMPLOYEE_KEY, JSON.stringify({ shopId: shopId, employeeId: employeeId })); } catch (e) {}
+}
+
+/* ---------- ອັບເດດຮອບ 16: ຂາຍເຄື່ອງແບບ offline ----------
+   ຖ້າເນັດຂາດຕອນກົດຂາຍ (ຫຼື server ຕິດຕໍ່ບໍ່ໄດ້) ບັນທຶກລາຍການຂາຍໄວ້ໃນເຄື່ອງ (localStorage) ແທນ ແລ້ວສົ່ງເຂົ້າ
+   server ອັດຕະໂນມັດທັນທີທີ່ເນັດກັບມາ. ແຕ່ລະລາຍການມີ clientId ຄົງທີ່ຕິດໄປນຳ (ບໍ່ປ່ຽນເວລາສົ່ງຊ້ຳ) — ຝັ່ງ
+   Code.gs ຈະກວດ clientId ນີ້ກ່ອນບັນທຶກ ຖ້າເຄີຍບັນທຶກລາຍການນີ້ແລ້ວຈະສົ່ງຜົນເກົ່າຄືນ ບໍ່ສ້າງລາຍການຊ້ຳ —
+   ສະນັ້ນສົ່ງຊ້ຳໄດ້ປອດໄພ (ສຳຄັນ ເພາະ fetch ອາດຂາດຕອນຫຼັງ server ບັນທຶກແລ້ວແຕ່ກ່ອນຄຳຕອບມາຮອດ) */
+var OFFLINE_QUEUE_KEY = 'syposOfflineSaleQueueV1';
+function loadOfflineQueue(){
+  try { var raw = localStorage.getItem(OFFLINE_QUEUE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
+}
+function saveOfflineQueue(){
+  try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(STATE.offlineQueue)); } catch (e) {}
+}
+STATE.offlineQueue = loadOfflineQueue();
+
+function genClientId(){
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+/* queue ລາຍການ (ບໍ່ສະເພາະ recordSale) — ໃຊ້ fn+args ແບບດຽວກັບ run() ເລີຍ ເພື່ອໃຫ້ຮອງຮັບ follow-up call
+   ເຊັ່ນ deleteHeldBill ຫຼັງຂາຍບິນທີ່ສືບມາຈາກ "ບິນລໍຖ້າ" ໄດ້ນຳ (ຮຽງຕາມລຳດັບທີ່ສົ່ງເຂົ້າຄິວ) */
+function queueOfflineCall(fn, args){
+  STATE.offlineQueue.push({ fn: fn, args: args, queuedAt: Date.now() });
+  saveOfflineQueue();
+  renderOfflineBanner();
+}
+function renderOfflineBanner(){
+  var el = $('offlineBanner');
+  if (!el) return;
+  var n = STATE.offlineQueue.length;
+  var online = navigator.onLine;
+  if (n > 0) {
+    el.className = 'offline-banner show' + (online ? ' syncing' : '');
+    el.textContent = online
+      ? ('🔄 ກຳລັງສົ່ງລາຍການຂາຍທີ່ຄ້າງໄວ້... (' + n + ' ລາຍການ)')
+      : ('📴 ອອບລາຍ — ມີ ' + n + ' ລາຍການຂາຍລໍຖ້າສົ່ງ, ຈະສົ່ງອັດຕະໂນມັດເມື່ອເນັດກັບມາ');
+  } else if (!online) {
+    el.className = 'offline-banner show';
+    el.textContent = '📴 ອອບລາຍ — ຍັງຂາຍເຄື່ອງໄດ້ປົກກະຕິ, ຈະສົ່ງເຂົ້າລະບົບອັດຕະໂນມັດເມື່ອເນັດກັບມາ';
+  } else {
+    el.className = 'offline-banner';
+    el.textContent = '';
+  }
+}
+var OFFLINE_SYNC_BUSY_ = false;
+function syncOfflineQueue(){
+  if (OFFLINE_SYNC_BUSY_) return;
+  if (!STATE.offlineQueue.length) { renderOfflineBanner(); return; }
+  if (!navigator.onLine) { renderOfflineBanner(); return; }
+  if (!SESSION || !SESSION.token) return;
+  OFFLINE_SYNC_BUSY_ = true;
+  renderOfflineBanner();
+  var item = STATE.offlineQueue[0];
+  run(item.fn, item.args, function(){
+    STATE.offlineQueue.shift();
+    saveOfflineQueue();
+    OFFLINE_SYNC_BUSY_ = false;
+    invalidateDataCache();
+    if (STATE.offlineQueue.length) {
+      syncOfflineQueue();
+    } else {
+      renderOfflineBanner();
+      toast('✅ ສົ່ງລາຍການຂາຍທີ່ຄ້າງໄວ້ເຂົ້າລະບົບຄົບແລ້ວ');
+      renderTodaySales();
+      if (document.querySelector('#tabs button.on[data-tab="dashboard"]')) renderDashboard();
+      if (document.querySelector('#tabs button.on[data-tab="summary"]')) renderPeriodCards();
+    }
+  }, function(msg, isNetworkErr){
+    OFFLINE_SYNC_BUSY_ = false;
+    if (isNetworkErr) { renderOfflineBanner(); return; } /* ຍັງອອບລາຍຢູ່ — ລໍຖ້າ sync ຄັ້ງຕໍ່ໄປ */
+    /* server ຕອບ error ທຸລະກິດ (ບໍ່ແມ່ນເນັດຂາດ) — ລຶບລາຍການນີ້ອອກຈາກຄິວ (ບໍ່ຄືນຄືນຕະຫຼອດໄປ) ເພື່ອບໍ່ໃຫ້
+       ລາຍການອື່ນທີ່ຄ້າງຕໍ່ຈາກມັນຕິດຄ້າງໄປນຳ, ແລ້ວແຈ້ງເຕືອນໃຫ້ກວດດ້ວຍຕາ */
+    STATE.offlineQueue.shift();
+    saveOfflineQueue();
+    renderOfflineBanner();
+    toast('⚠️ ລາຍການລໍຖ້າສົ່ງ 1 ລາຍການບໍ່ສຳເລັດ: ' + msg);
+    if (STATE.offlineQueue.length) syncOfflineQueue();
+  }, { silentNetworkError: true });
+}
+window.addEventListener('online', function(){ renderOfflineBanner(); syncOfflineQueue(); });
+window.addEventListener('offline', function(){ renderOfflineBanner(); });
+setInterval(function(){ if (navigator.onLine) syncOfflineQueue(); }, 20000);
+renderOfflineBanner();
+
+/** ຕອນເປີດແອັບຄັ້ງທຳອິດ: ສະແດງຂໍ້ມູນເກົ່າທີ່ແຄັດໄວ້ (localStorage) ທັນທີ ລະຫວ່າງລໍຖ້າ server ຕອບກັບ ເພື່ອໃຫ້ຮູ້ສຶກໄວຂຶ້ນ ແລ້ວຄ່ອຍອັບເດດເປັນຂໍ້ມູນໃໝ່ເມື່ອມາຮອດ
+    (ອັບເດດຮອບ 14: ຖ້າມີຂໍ້ມູນແຄັດໃຫ້ໃຊ້ງານໄດ້ທັນທີແລ້ວ — ການດຶງຂໍ້ມູນໃໝ່ເບື້ອງຫຼັງນີ້ແລ່ນແບບ silent
+    (ບໍ່ມືດໜ້າຈໍ/ບໍ່ສະແດງ spinner) ເພື່ອໃຫ້ຜູ້ໃຊ້ກົດໃຊ້ແອັບໄດ້ເລີຍລະຫວ່າງລໍ server ຊ້າ. ແລະ ປຽບທຽບຂໍ້ມູນໃໝ່
+    ກັບຂໍ້ມູນແຄັດກ່ອນ — ຖ້າຄືກັນເປັະ ຈະບໍ່ render ຊ້ຳ (ແກ້ "ມັນໂຫຼດ 2 ເທື່ອຕອນເຂົ້າແອັບ": ໜ້າຈໍເຄີຍວາບ/
+    render ຄືນທຸກຄັ້ງເຖິງຂໍ້ມູນຈະຄືເກົ່າ 100% ກໍ່ຕາມ, render ຄືນສະເພາະເວລາຂໍ້ມູນປ່ຽນແທ້) */
+function bootFromCacheThenNetwork(){
+  var cached = loadCachedBootstrap();
+  var cachedStr = null;
+  if (cached) { try { onBoot(cached); cachedStr = JSON.stringify(cached); } catch (e) {} }
+  run('getBootstrap', [], function(data){
+    if (JSON.stringify(data) !== cachedStr) onBoot(data);
+    saveCachedBootstrap(data);
+    syncOfflineQueue();
+  }, null, { silent: !!cached });
+}
+
+/* ---------- stock lookup ---------- */
+/* ປັບປຸງ stock ສະເພາະສິນຄ້າທີ່ມີການນັບສະຕັອກ (ມີແຖວໃນ STATE.stock) ຢູ່ແລ້ວເທົ່ານັ້ນ, ບໍ່ສ້າງແຖວໃໝ່ຂຶ້ນມາເອງ */
+function adjustLocalStock(branchId, productId, delta){
+  for (var i = 0; i < STATE.stock.length; i++) {
+    if (STATE.stock[i].ProductID === productId && STATE.stock[i].BranchID === branchId) {
+      STATE.stock[i].Qty = (Number(STATE.stock[i].Qty) || 0) + delta;
+      return;
+    }
+  }
+}
+
+/* ສິນຄ້ານີ້ມີການນັບສະຕັອກ (ມີແຖວ Stock) ຢູ່ບໍ່ - ໃຊ້ຕັດສິນວ່າຈະສະແດງ badge ສະຕັອກຫຼືບໍ່ */
+function hasStockRow(productId, branchId){
+  for (var i = 0; i < STATE.stock.length; i++) {
+    if (STATE.stock[i].ProductID === productId && STATE.stock[i].BranchID === branchId) return true;
+  }
+  return false;
+}
+
+function stockQty(productId, branchId){
+  for (var i = 0; i < STATE.stock.length; i++) {
+    if (STATE.stock[i].ProductID === productId && STATE.stock[i].BranchID === branchId) return Number(STATE.stock[i].Qty) || 0;
+  }
+  return 0;
+}
+
+/* ---------- POS: category chips ---------- */
+function renderCatChips(){
+  var cats = {};
+  shopProducts().forEach(function(p){ if (p.Category) cats[p.Category] = true; });
+  var list = Object.keys(cats);
+  var box = $('catChips');
+  box.innerHTML = '';
+  var all = document.createElement('div');
+  all.className = 'chip' + (STATE.catFilter === '' ? ' on' : '');
+  all.textContent = 'ທັງໝົດ';
+  all.addEventListener('click', function(){ STATE.catFilter = ''; renderCatChips(); renderPOS(); });
+  box.appendChild(all);
+  list.forEach(function(c){
+    var el = document.createElement('div');
+    el.className = 'chip' + (STATE.catFilter === c ? ' on' : '');
+    el.textContent = c;
+    el.addEventListener('click', function(){ STATE.catFilter = c; renderCatChips(); renderPOS(); });
+    box.appendChild(el);
+  });
+}
+
+/* ---------- POS: product grid ---------- */
+$('posSearch').addEventListener('input', renderPOS);
+$('sumDate').addEventListener('change', renderSummary);
+
+function shiftDateStr(dateStr, days){
+  var d = parseDateStr(dateStr);
+  d.setDate(d.getDate() + days);
+  return fmtDateStr(d);
+}
+$('sumDatePrev').addEventListener('click', function(){
+  $('sumDate').value = shiftDateStr($('sumDate').value, -1);
+  renderSummary();
+});
+$('sumDateNext').addEventListener('click', function(){
+  $('sumDate').value = shiftDateStr($('sumDate').value, 1);
+  renderSummary();
+});
+
+/* ຮອບ 23: ລາຍຈ່າຍສ່ວນຕົວ Yai/Sing — ເກັບໃນ Category ເປັນ "Yai · ໝວດ" / "Sing · ໝວດ" (ບໍ່ຕ້ອງແກ້ backend ເພາະ
+   addExpense ບໍ່ກວດໝວດ). ລາຍຈ່າຍລວມ (ບໍ່ມີຊື່ຄົນ) ຍັງຫານ 2 ຄືເກົ່າ; ລາຍຈ່າຍສ່ວນຕົວຖືກລົບຈາກລາຍຮັບຂອງຄົນນັ້ນຢ່າງດຽວ */
+function ownerCategory_(cat, owner){ return owner ? (owner + ' · ' + cat) : cat; }
+function expenseOwner_(e){
+  var c = String((e && e.Category) || '').trim().toLowerCase();
+  if (c === 'yai' || c.indexOf('yai ·') === 0) return 'yai';
+  if (c === 'sing' || c.indexOf('sing ·') === 0) return 'sing';
+  return '';
+}
+/* ຮອບ 26: ຈ່າຍສ່ວນແບ່ງກຳໄລໃຫ້ຫຸ້ນສ່ວນ — ເກັບໃນຊີດ Expenses ໂດຍ Category = "ຈ່າຍສ່ວນແບ່ງ · Yai" / "ຈ່າຍສ່ວນແບ່ງ · Sing"
+   (ບໍ່ຕ້ອງແກ້ backend). ລົບອອກຈາກເງິນສົດ/ໂອນ (ກະແສເງິນ) ແຕ່ບໍ່ນັບເປັນລາຍຈ່າຍ ແລະ ບໍ່ລົບກຳໄລ/ສ່ວນແບ່ງ */
+var PAYOUT_PREFIX = 'ຈ່າຍສ່ວນແບ່ງ · ';
+function payoutOwner_(e){
+  var c = String((e && e.Category) || '').trim();
+  if (c.indexOf(PAYOUT_PREFIX) !== 0) return '';
+  var who = c.slice(PAYOUT_PREFIX.length).trim().toLowerCase();
+  return (who === 'yai' || who === 'sing') ? who : '';
+}
+
+$('closeExpSaveBtn').addEventListener('click', function(){
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var amt = parseAmount($('closeExpAmount').value);
+  if (!amt) { toast('❌ ກະລຸນາປ້ອນຈຳນວນເງິນ'); return; }
+  var dateStr = $('sumDate').value || todayStr();
+  var e = {
+    branchId: STATE.currentBranch,
+    date: dateStr,
+    category: ownerCategory_($('closeExpCategory').value, $('closeExpOwner').value),
+    item: $('closeExpNote').value.trim(),
+    amount: amt,
+    paymentType: $('closeExpPayType').value,
+    note: $('closeExpNote').value.trim()
+  };
+  run('addExpense', [e], function(){
+    invalidateDataCache();
+    toast('✅ ບັນທຶກລາຍຈ່າຍແລ້ວ');
+    $('closeExpAmount').value = ''; $('closeExpNote').value = '';
+    renderSummary();
+    renderExpenses();
+  });
+});
+
+$('closeDayBtn').addEventListener('click', function(){
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var dateStr = $('sumDate').value || todayStr();
+  var payload = {
+    branchId: STATE.currentBranch,
+    date: dateStr,
+    cash: (STATE.closeDayCalc && STATE.closeDayCalc.cash) || 0,
+    transfer: (STATE.closeDayCalc && STATE.closeDayCalc.transfer) || 0,
+    expense: (STATE.closeDayCalc && STATE.closeDayCalc.exp) || 0
+  };
+  var expAmount = parseAmount($('closeExpAmount').value);
+  function finishClose(){
+    invalidateDataCache();
+    toast('✅ ລົງບັນຊີແລ້ວ');
+    $('closeExpAmount').value = ''; $('closeExpNote').value = '';
+    STATE.closeFormOpenDate = null;
+    renderSummary();
+    renderExpenses();
+  }
+  run('closeDay', [payload], function(){
+    if (expAmount > 0) {
+      run('addExpense', [{
+        branchId: STATE.currentBranch,
+        date: dateStr,
+        category: ownerCategory_($('closeExpCategory').value, $('closeExpOwner').value),
+        item: $('closeExpNote').value.trim(),
+        amount: expAmount,
+        paymentType: $('closeExpPayType').value,
+        note: $('closeExpNote').value.trim()
+      }], finishClose);
+    } else {
+      finishClose();
+    }
+  });
+});
+
+function renderPOS(){
+  var q = ($('posSearch').value || '').toLowerCase();
+  var grid = $('posGrid');
+  grid.innerHTML = '';
+  var shown = 0;
+  shopProducts().forEach(function(p){
+    if (p.Active === 'N') return;
+    if (STATE.catFilter && p.Category !== STATE.catFilter) return;
+    if (q && String(p.Name || '').toLowerCase().indexOf(q) < 0) return;
+    shown++;
+    var tracked = hasStockRow(p.ID, STATE.currentBranch);
+    var qty = stockQty(p.ID, STATE.currentBranch);
+    var card = document.createElement('button');
+    card.type = 'button';
+    var hasImg = !!p.Image;
+    card.className = 'pcard' + (hasImg ? '' : ' noimg');
+    var low = tracked && Number(p.MinStock) > 0 && qty <= Number(p.MinStock);
+    var thumb = hasImg ? '<img class="thumb" src="' + p.Image + '">' : '';
+    var stockBadge = tracked ? ('<div class="st' + (low ? ' low' : '') + '">' + fmt(qty) + (p.Unit ? (' ' + escapeHtml(p.Unit)) : '') + '</div>') : '';
+    card.innerHTML = thumb + stockBadge +
+      '<div class="info"><div class="nm">' + escapeHtml(p.Name) + '</div>' +
+      '<div class="pr">' + fmt(p.Price) + ' ກີບ</div></div>';
+    card.addEventListener('click', function(){ addToCart(p); });
+    grid.appendChild(card);
+  });
+  $('posEmpty').style.display = shown ? 'none' : 'block';
+  renderBestSellerCarousel();
+}
+
+/* ---------- ຮອບ 19: Carousel ສິນຄ້າຂາຍດີ (ອັດຕະໂນມັດຈາກຂໍ້ມູນຂາຍ 14 ມື້ຫຼ້າສຸດ) ---------- */
+var BSCAR_INTERVAL_ = null;
+function stopBscarAuto(){
+  if (BSCAR_INTERVAL_) { clearInterval(BSCAR_INTERVAL_); BSCAR_INTERVAL_ = null; }
+}
+function startBscarAuto(track, count){
+  stopBscarAuto();
+  if (count < 2) return;
+  BSCAR_INTERVAL_ = setInterval(function(){
+    if (!track || !track.isConnected) { stopBscarAuto(); return; }
+    var w = track.clientWidth;
+    var atEnd = track.scrollLeft + w >= track.scrollWidth - 4;
+    track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + w, behavior: 'smooth' });
+  }, 3500);
+}
+function renderBestSellerSlides(list){
+  var wrap = $('bestSellerCarousel');
+  var track = $('bscarTrack');
+  var dots = $('bscarDots');
+  stopBscarAuto();
+  if (!list.length) { wrap.style.display = 'none'; track.innerHTML = ''; dots.innerHTML = ''; return; }
+  wrap.style.display = 'block';
+  track.innerHTML = '';
+  dots.innerHTML = '';
+  list.forEach(function(p, i){
+    var hasImg = !!p.Image;
+    var slide = document.createElement('button');
+    slide.type = 'button';
+    slide.className = 'bscar-slide' + (hasImg ? '' : ' noimg');
+    var thumb = hasImg ? '<img class="bs-thumb" src="' + p.Image + '">' : '<div class="bs-thumb noimg"></div>';
+    slide.innerHTML = '<div class="bs-badge">🔥 ' + (i + 1) + '</div>' + thumb +
+      '<div class="bs-info"><div class="bs-name">' + escapeHtml(p.Name) + '</div>' +
+      '<div class="bs-price">' + fmt(p.Price) + ' ກີບ</div></div>';
+    slide.addEventListener('click', function(){ addToCart(p); });
+    track.appendChild(slide);
+    var dot = document.createElement('span');
+    dot.className = 'bscar-dot' + (i === 0 ? ' on' : '');
+    dots.appendChild(dot);
+  });
+  var dotEls = dots.children;
+  track.onscroll = function(){
+    var w = track.clientWidth || 1;
+    var idx = Math.round(track.scrollLeft / w);
+    for (var i = 0; i < dotEls.length; i++) dotEls[i].className = 'bscar-dot' + (i === idx ? ' on' : '');
+  };
+  startBscarAuto(track, list.length);
+}
+function renderBestSellerCarousel(){
+  runCachedThenRefresh('getRecentData', [14], function(data){
+    var shopIds = {};
+    shopProducts().forEach(function(p){ shopIds[p.ID] = p; });
+    var itemsBySale = {};
+    (data.items || []).forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
+    var qtyByProduct = {};
+    (data.sales || []).forEach(function(s){
+      if (s.BranchID !== STATE.currentBranch) return;
+      (itemsBySale[s.ID] || []).forEach(function(it){
+        if (!shopIds[it.ProductID]) return;
+        qtyByProduct[it.ProductID] = (qtyByProduct[it.ProductID] || 0) + (Number(it.Qty) || 0);
+      });
+    });
+    var ranked = Object.keys(qtyByProduct).map(function(pid){
+      return { p: shopIds[pid], qty: qtyByProduct[pid] };
+    }).filter(function(r){ return r.p && r.p.Active !== 'N'; });
+    ranked.sort(function(a, b){ return b.qty - a.qty; });
+    var top = ranked.slice(0, 5).map(function(r){ return r.p; });
+    renderBestSellerSlides(top);
+  });
+}
+
+function readAndCompressImage(file, maxDim, quality, cb){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var w = img.width, h = img.height;
+      var scale = Math.min(1, maxDim / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+      var canvas = document.createElement('canvas');
+      canvas.width = cw; canvas.height = ch;
+      canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+      cb(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = function(){ cb(null); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function(){ cb(null); };
+  reader.readAsDataURL(file);
+}
+
+$('pImageFile').addEventListener('change', function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  readAndCompressImage(file, 240, 0.72, function(dataUrl){
+    if (!dataUrl) { toast('❌ ອ່ານຮູບບໍ່ໄດ້'); return; }
+    if (dataUrl.length > 45000) {
+      readAndCompressImage(file, 160, 0.55, function(dataUrl2){
+        if (dataUrl2 && dataUrl2.length <= 45000) {
+          $('pImageData').value = dataUrl2;
+          $('pImagePreview').src = dataUrl2;
+          $('pImagePreviewWrap').style.display = 'flex';
+        } else {
+          toast('❌ ຮູບໃຫຍ່ເກີນໄປ ກະລຸນາເລືອກຮູບອື່ນ');
+        }
+      });
+      return;
+    }
+    $('pImageData').value = dataUrl;
+    $('pImagePreview').src = dataUrl;
+    $('pImagePreviewWrap').style.display = 'flex';
+  });
+});
+$('pImageRemoveBtn').addEventListener('click', function(){
+  $('pImageData').value = '';
+  $('pImageFile').value = '';
+  $('pImagePreviewWrap').style.display = 'none';
+});
+
+function escapeHtml(s){
+  s = String(s === undefined || s === null ? '' : s);
+  return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;');
+}
+
+/* ---------- ຮອບ 19: Modal ທົ່ວໄປ ແທນ window.confirm/window.prompt ---------- */
+/* confirmModal/promptModal/fieldsModal ສົ່ງຄືນ Promise (ບໍ່ບລັອກໜ້າຈໍແບບ popup ເກົ່າຂອງ browser,
+   ໜ້າຕາກົງກັບແອັບ). ໃຊ້ແທນທີ່ window.confirm/window.prompt ທຸກບ່ອນ. */
+var GEN_MODAL_RESOLVE_ = null;
+function closeGenModal(result){
+  $('genModal').classList.remove('show');
+  var resolve = GEN_MODAL_RESOLVE_;
+  GEN_MODAL_RESOLVE_ = null;
+  if (resolve) resolve(result);
+}
+$('genModalCancel').addEventListener('click', function(){ closeGenModal(null); });
+$('genModal').addEventListener('click', function(ev){ if (ev.target === this) closeGenModal(null); });
+
+function confirmModal(message, opts){
+  opts = opts || {};
+  return new Promise(function(resolve){
+    GEN_MODAL_RESOLVE_ = function(v){ resolve(!!v); };
+    $('genModalTitle').textContent = opts.title || 'ຢືນຢັນ';
+    $('genModalMsg').style.display = '';
+    $('genModalMsg').textContent = message;
+    $('genModalFields').innerHTML = '';
+    $('genModalOk').textContent = opts.okLabel || 'ຕົກລົງ';
+    $('genModalOk').className = 'btn' + (opts.danger ? ' warn' : '');
+    $('genModalOk').onclick = function(){ closeGenModal(true); };
+    $('genModal').classList.add('show');
+  });
+}
+
+function promptModal(message, opts){
+  opts = opts || {};
+  return new Promise(function(resolve){
+    GEN_MODAL_RESOLVE_ = function(v){ resolve(v); };
+    $('genModalTitle').textContent = opts.title || 'ປ້ອນຂໍ້ມູນ';
+    $('genModalMsg').style.display = '';
+    $('genModalMsg').textContent = message;
+    $('genModalFields').innerHTML = '<label class="fld full" style="margin-top:8px"><input type="' + (opts.type || 'text') + '" id="genModalInput" value="' + escapeHtml(opts.value || '') + '" placeholder="' + escapeHtml(opts.placeholder || '') + '"></label>';
+    $('genModalOk').textContent = opts.okLabel || 'ຕົກລົງ';
+    $('genModalOk').className = 'btn';
+    $('genModalOk').onclick = function(){
+      var v = $('genModalInput').value;
+      closeGenModal(v && v.trim() ? v : (opts.allowEmpty ? v : null));
+    };
+    $('genModal').classList.add('show');
+    setTimeout(function(){ var el = $('genModalInput'); if (el) { el.focus(); el.select(); } }, 60);
+  });
+}
+
+/* fieldsModal: ຫຼາຍຊ່ອງພ້ອມກັນໃນ modal ດຽວ (ເຊັ່ນ ປ່ຽນລະຫັດຜ່ານ 3 ຊ່ອງ ແທນການຖາມເທື່ອລະຂັ້ນຕອນ) */
+function fieldsModal(title, fieldsDef, opts){
+  opts = opts || {};
+  return new Promise(function(resolve){
+    GEN_MODAL_RESOLVE_ = function(v){ resolve(v); };
+    $('genModalTitle').textContent = title;
+    $('genModalMsg').style.display = opts.message ? '' : 'none';
+    $('genModalMsg').textContent = opts.message || '';
+    $('genModalFields').innerHTML = fieldsDef.map(function(f, i){
+      return '<label class="fld full" style="margin-top:' + (i ? 10 : 8) + 'px">' + escapeHtml(f.label) +
+        '<input type="' + (f.type || 'text') + '" id="genField_' + i + '" placeholder="' + escapeHtml(f.placeholder || '') + '"></label>';
+    }).join('');
+    $('genModalOk').textContent = opts.okLabel || 'ຕົກລົງ';
+    $('genModalOk').className = 'btn';
+    $('genModalOk').onclick = function(){
+      var out = {};
+      fieldsDef.forEach(function(f, i){ out[f.key] = $('genField_' + i).value; });
+      closeGenModal(out);
+    };
+    $('genModal').classList.add('show');
+    setTimeout(function(){ var el = $('genField_0'); if (el) el.focus(); }, 60);
+  });
+}
+
+/* ---------- ຮອບ 19: ປຸ່ມເມນູຈຸດ (⋮ dropdown) ແທນການວາງ icon-btn ຫຼາຍໆອັນຕິດກັນ ---------- */
+var OPEN_DD_ = null;
+document.addEventListener('click', function(ev){
+  if (OPEN_DD_ && !OPEN_DD_.contains(ev.target)) closeAllDropdowns();
+});
+function closeAllDropdowns(){
+  document.querySelectorAll('.dd-menu.show').forEach(function(m){ m.classList.remove('show'); });
+  OPEN_DD_ = null;
+}
+function makeDropdown(actions){
+  var wrap = document.createElement('div'); wrap.className = 'dd';
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dd-toggle'; btn.textContent = '⋮';
+  var menu = document.createElement('div'); menu.className = 'dd-menu';
+  actions.forEach(function(a){
+    var item = document.createElement('button');
+    item.type = 'button'; item.className = 'dd-item' + (a.danger ? ' danger' : '');
+    item.innerHTML = '<span>' + (a.icon || '') + '</span><span>' + escapeHtml(a.label) + '</span>';
+    item.addEventListener('click', function(ev){ ev.stopPropagation(); closeAllDropdowns(); a.onClick(); });
+    menu.appendChild(item);
+  });
+  btn.addEventListener('click', function(ev){
+    ev.stopPropagation();
+    var isOpen = menu.classList.contains('show');
+    closeAllDropdowns();
+    if (!isOpen) { menu.classList.add('show'); OPEN_DD_ = wrap; }
+  });
+  wrap.appendChild(btn); wrap.appendChild(menu);
+  return wrap;
+}
+
+/* ---------- cart ---------- */
+function addToCart(p){
+  for (var i = 0; i < STATE.cart.length; i++) {
+    if (STATE.cart[i].productId === p.ID) { STATE.cart[i].qty += 1; renderCart(); return; }
+  }
+  STATE.cart.push({ productId: p.ID, name: p.Name, price: Number(p.Price) || 0, qty: 1, unit: p.Unit || '' });
+  renderCart();
+  toast('➕ ' + p.Name);
+}
+
+/* ສ່ວນຫຼຸດແຕ່ລະເມນູ: discType 'kip' (ກີບ ຕໍ່ລາຍການນັ້ນທັງໝົດ) ຫຼື 'pct' (%), ບໍ່ໃຫ້ເກີນຍອດຂອງລາຍການນັ້ນ */
+function lineGross(l){ return (Number(l.qty) || 0) * (Number(l.price) || 0); }
+function lineDiscount(l){
+  var g = lineGross(l), v = Number(l.discVal) || 0;
+  if (v <= 0) return 0;
+  var d = l.discType === 'pct' ? Math.round(g * Math.min(v, 100) / 100) : v;
+  return d > g ? g : d;
+}
+function cartLineDiscountTotal(){
+  return STATE.cart.reduce(function(s, l){ return s + lineDiscount(l); }, 0);
+}
+/* ລວມຍ່ອຍ = ຍອດທຸກລາຍການ ຫຼັງຫັກສ່ວນຫຼຸດແຕ່ລະເມນູແລ້ວ */
+function cartTotal(){
+  var t = 0;
+  STATE.cart.forEach(function(l){ t += lineGross(l) - lineDiscount(l); });
+  return t;
+}
+
+/* ສ່ວນຫຼຸດ: ຈຳນວນເງິນ (ກີບ), ບໍ່ໃຫ້ຫຼຸດຫຼາຍກວ່າຍອດລວມຍ່ອຍ ແລະ ບໍ່ໃຫ້ຕິດລົບ */
+function cartDiscount(){
+  var sub = cartTotal();
+  var d = parseAmount($('cartDiscount') ? $('cartDiscount').value : 0);
+  if (d < 0) d = 0;
+  if (d > sub) d = sub;
+  return d;
+}
+function finalCartTotal(){
+  return cartTotal() - cartDiscount();
+}
+
+/* ອັບເດດສະເພາະຕົວເລກ (ບໍ່ສ້າງລາຍການໃໝ່) — ໃຊ້ຕອນພິມສ່ວນຫຼຸດ ເພື່ອບໍ່ໃຫ້ຊ່ອງພິມເສຍ focus */
+function updateCartTotals(){
+  var count = STATE.cart.reduce(function(s, l){ return s + l.qty; }, 0);
+  $('cartBar').style.display = count ? 'flex' : 'none';
+  $('cartCount').textContent = count + ' ລາຍການ';
+  $('cartTotal').textContent = fmt(finalCartTotal()) + ' ກີບ';
+  $('modalSubtotal').textContent = fmt(cartTotal()) + ' ກີບ';
+  $('modalTotal').textContent = fmt(finalCartTotal()) + ' ກີບ';
+  document.querySelectorAll('#cartLines .lt').forEach(function(el){
+    var l = STATE.cart[Number(el.getAttribute('data-idx'))];
+    if (!l) return;
+    var d = lineDiscount(l), g = lineGross(l);
+    el.className = 'lt' + (d ? ' disc' : '');
+    el.innerHTML = (d ? '<s>' + fmt(g) + '</s>' : '') + fmt(g - d) + ' ກີບ';
+  });
+  if (payType === 'split' && document.activeElement !== $('splitCashAmount') && document.activeElement !== $('splitTransferAmount')) {
+    $('splitCashAmount').value = fmt(finalCartTotal());
+    $('splitTransferAmount').value = fmt(0);
+  }
+}
+
+function renderCart(){
+  var box = $('cartLines');
+  box.innerHTML = '';
+  if (!STATE.cart.length) STATE.resumingHeldBillId = null; /* ກະຕ່າຫວ່າງ = ເລີ່ມບິນໃໝ່ ບໍ່ຜູກກັບບິນລໍຖ້າເກົ່າອີກ */
+  $('cartEmptyMsg').style.display = STATE.cart.length ? 'none' : 'block';
+  STATE.cart.forEach(function(l, idx){
+    var item = document.createElement('div');
+    item.className = 'cart-item';
+    var row = document.createElement('div');
+    row.className = 'cart-line';
+    row.innerHTML = '<div class="nm">' + escapeHtml(l.name) + '<div class="pr">' + fmt(l.price) + ' ກີບ/' + (l.unit || 'ອັນ') + '</div></div>' +
+      '<div class="qtybox"><button type="button" data-a="dec">−</button><span>' + l.qty + '</span><button type="button" data-a="inc">+</button></div>' +
+      '<button type="button" class="icon-btn" data-a="rm">🗑️</button>';
+    row.querySelector('[data-a="inc"]').addEventListener('click', function(){ STATE.cart[idx].qty += 1; renderCart(); });
+    row.querySelector('[data-a="dec"]').addEventListener('click', function(){ STATE.cart[idx].qty -= 1; if (STATE.cart[idx].qty <= 0) STATE.cart.splice(idx, 1); renderCart(); });
+    row.querySelector('[data-a="rm"]').addEventListener('click', function(){ STATE.cart.splice(idx, 1); renderCart(); });
+    item.appendChild(row);
+
+    var type = l.discType === 'pct' ? 'pct' : 'kip';
+    var disc = document.createElement('div');
+    disc.className = 'line-disc';
+    disc.innerHTML = '<span class="lbl">🏷️ ຫຼຸດ</span>' +
+      '<input type="text" inputmode="decimal" placeholder="0" value="' + (Number(l.discVal) ? (type === 'pct' ? l.discVal : fmt(l.discVal)) : '') + '">' +
+      '<span class="disc-type"><button type="button" data-t="kip" class="' + (type === 'kip' ? 'on' : '') + '">ກີບ</button><button type="button" data-t="pct" class="' + (type === 'pct' ? 'on' : '') + '">%</button></span>' +
+      '<span class="lt" data-idx="' + idx + '"></span>';
+    var inp = disc.querySelector('input');
+    inp.addEventListener('input', function(e){
+      var line = STATE.cart[idx];
+      if (line.discType === 'pct') {
+        var v = parseFloat(inp.value.replace(/,/g, '')) || 0;
+        if (v > 100) { v = 100; inp.value = '100'; }
+        line.discVal = v;
+      } else {
+        liveFormatAmount(e);
+        line.discVal = parseAmount(inp.value);
+      }
+      updateCartTotals();
+    });
+    inp.addEventListener('blur', function(e){ if (STATE.cart[idx] && STATE.cart[idx].discType !== 'pct') finalizeFormatAmount(e); });
+    disc.querySelectorAll('.disc-type button').forEach(function(b){
+      b.addEventListener('click', function(){
+        var line = STATE.cart[idx];
+        var t = b.getAttribute('data-t');
+        if (line.discType === t || (!line.discType && t === 'kip')) return;
+        line.discType = t;
+        line.discVal = 0;
+        renderCart();
+      });
+    });
+    item.appendChild(disc);
+    box.appendChild(item);
+  });
+  updateCartTotals();
+}
+
+$('openCartBtn').addEventListener('click', function(){ $('cartModal').classList.add('show'); });
+$('closeCartBtn').addEventListener('click', function(){ $('cartModal').classList.remove('show'); });
+
+/* ---------- ບິນລໍຖ້າ (hold / park bill) ---------- */
+function refreshHeldBills(after){
+  runCachedThenRefresh('getHeldBills', [], function(list){
+    STATE.heldBills = list || [];
+    renderHeldChip();
+    if (after) after();
+  });
+}
+
+function renderHeldChip(){
+  var n = STATE.heldBills.filter(function(h){ return h.BranchID === STATE.currentBranch; }).length;
+  $('heldBillsChip').textContent = '🧾 ບິນລໍຖ້າ ' + n;
+}
+
+$('heldBillsChip').addEventListener('click', function(){
+  refreshHeldBills(function(){
+    renderHeldBillsModal();
+    $('heldBillsModal').classList.add('show');
+  });
+});
+$('closeHeldBillsBtn').addEventListener('click', function(){ $('heldBillsModal').classList.remove('show'); });
+
+function renderHeldBillsModal(){
+  var list = STATE.heldBills.filter(function(h){ return h.BranchID === STATE.currentBranch; });
+  list.sort(function(a, b){ return a.DateTime < b.DateTime ? 1 : -1; });
+  var box = $('heldBillsList');
+  box.innerHTML = '';
+  $('heldBillsEmpty').style.display = list.length ? 'none' : 'block';
+  list.forEach(function(h){
+    var itemCount = (h.Items || []).reduce(function(s, it){ return s + (Number(it.qty) || 0); }, 0);
+    var row = document.createElement('div');
+    row.className = 'held-line';
+    row.innerHTML = '<div class="nm">' + escapeHtml(h.CustomerName || 'ບໍ່ລະບຸຊື່') +
+      '<div class="meta">' + itemCount + ' ລາຍການ · ' + (h.Time || '') + (h.Note ? (' · ' + escapeHtml(h.Note)) : '') + '</div></div>' +
+      '<div class="tot">' + fmt(h.Total) + ' ກີບ</div>' +
+      '<button type="button" class="btn sm" data-a="resume">▶️ ດຶງມາຂາຍ</button>' +
+      '<button type="button" class="icon-btn" data-a="del">🗑️</button>';
+    row.querySelector('[data-a="resume"]').addEventListener('click', function(){ resumeHeldBill(h); });
+    row.querySelector('[data-a="del"]').addEventListener('click', function(){
+      /* ຮອບ 22: ລຶບແລ້ວຫາຍທັນທີ ບໍ່ລໍ server — ສົ່ງຄຳສັ່ງລຶບເບື້ອງຫຼັງ; ຖ້າເນັດຂັດຂ້ອງເກັບຄິວລຶບໃຫ້ເອງພາຍຫຼັງ */
+      row.remove();
+      STATE.heldBills = STATE.heldBills.filter(function(x){ return x.ID !== h.ID; });
+      purgeHeldFromCaches_(h.ID);
+      renderHeldChip();
+      $('heldBillsEmpty').style.display = box.children.length ? 'none' : 'block';
+      toast('✅ ລຶບບິນລໍຖ້າແລ້ວ');
+      run('deleteHeldBill', [h.ID], function(){ invalidateDataCache(); }, function(msg, isNetworkErr){
+        if (isNetworkErr) { queueOfflineCall('deleteHeldBill', [h.ID]); return; }
+        toast('❌ ລຶບບິນລໍຖ້າບໍ່ສຳເລັດ: ' + msg);
+        invalidateDataCache();
+        refreshHeldBills(function(){ renderHeldBillsModal(); });
+      }, { silent: true });
+    });
+    box.appendChild(row);
+  });
+}
+
+function resumeHeldBill(h){
+  if (STATE.cart.length) { confirmModal('ກະຕ່າປັດຈຸບັນຍັງມີລາຍການຢູ່ — ດຶງບິນນີ້ມາຈະທັບກະຕ່າເກົ່າ. ແທ້ບໍ?').then(function(ok){ if (ok) doResumeHeldBill(h); }); return; }
+  doResumeHeldBill(h);
+}
+function doResumeHeldBill(h){
+  STATE.cart = (h.Items || []).map(function(it){
+    return { productId: it.productId, name: it.name, price: Number(it.price) || 0, qty: Number(it.qty) || 0, unit: it.unit || '', discVal: Number(it.discVal) || 0, discType: it.discType || 'kip' };
+  });
+  STATE.resumingHeldBillId = h.ID;
+  $('holdCustomerName').value = h.CustomerName || '';
+  $('saleNote').value = h.Note || '';
+  renderCart();
+  $('heldBillsModal').classList.remove('show');
+  $('cartModal').classList.add('show');
+}
+
+$('holdBillBtn').addEventListener('click', function(){
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  if (!STATE.cart.length) { toast('❌ ກະຕ່າວ່າງເປົ່າ'); return; }
+  var items = STATE.cart.map(function(l){ return { productId: l.productId, name: l.name, qty: l.qty, price: l.price, unit: l.unit || '', discVal: Number(l.discVal) || 0, discType: l.discType || 'kip' }; });
+  var payload = { branchId: STATE.currentBranch, customerName: $('holdCustomerName').value || '', items: items, note: $('saleNote').value || '' };
+  /* ຮອບ 20: ຖ້າບິນນີ້ດຶງມາຈາກ "ບິນລໍຖ້າ" ເກົ່າ (ແກ້ໄຂເພີ່ມ/ລົບສິນຄ້າ) ໃຫ້ບັນທຶກທັບບິນເກົ່າ ບໍ່ສ້າງບິນໃໝ່ຊ້ຳ:
+     ບັນທຶກເວີຊັນໃໝ່ກ່ອນ (ປອດໄພ — ຖ້າບັນທຶກບໍ່ສຳເລັດ ບິນເກົ່າຍັງຢູ່) ແລ້ວຄ່ອຍລຶບບິນເກົ່າອອກ */
+  var oldHeldId = STATE.resumingHeldBillId;
+  run('holdBill', [payload], function(res){
+    var finish = function(){
+      toast('✅ ' + (oldHeldId ? 'ອັບເດດບິນລໍຖ້າແລ້ວ ' : 'ບັນທຶກບິນລໍຖ້າແລ້ວ ') + fmt(res.total) + ' ກີບ');
+      STATE.cart = [];
+      STATE.resumingHeldBillId = null;
+      $('holdCustomerName').value = '';
+      $('saleNote').value = '';
+      $('cartDiscount').value = '';
+      $('cartModal').classList.remove('show');
+      renderCart();
+      invalidateDataCache();
+      refreshHeldBills();
+    };
+    if (!oldHeldId) { finish(); return; }
+    /* ລຶບບິນເກົ່າອັດຕະໂນມັດ — ຖ້າເນັດຂັດຂ້ອງ ເກັບເຂົ້າຄິວ ແລ້ວລຶບໃຫ້ເອງເມື່ອເນັດກັບມາ (ບໍ່ຕ້ອງລຶບເອງ) */
+    run('deleteHeldBill', [oldHeldId], finish, function(msg, isNetworkErr){
+      if (isNetworkErr) queueOfflineCall('deleteHeldBill', [oldHeldId]);
+      finish();
+    }, { silent: true });
+  });
+});
+
+var payType = 'cash';
+function setPayType(v){
+  payType = v;
+  $('payCash').classList.toggle('on', v === 'cash');
+  $('payTransfer').classList.toggle('on', v === 'transfer');
+  $('paySplit').classList.toggle('on', v === 'split');
+  $('splitFields').classList.toggle('show', v === 'split');
+  if (v === 'split' && !parseAmount($('splitCashAmount').value) && !parseAmount($('splitTransferAmount').value)) {
+    $('splitCashAmount').value = fmt(finalCartTotal());
+    $('splitTransferAmount').value = fmt(0);
+  }
+}
+$('payCash').addEventListener('click', function(){ setPayType('cash'); });
+$('payTransfer').addEventListener('click', function(){ setPayType('transfer'); });
+$('paySplit').addEventListener('click', function(){ setPayType('split'); });
+
+/* ແຍກຈ່າຍ: ພິມຈຳນວນເງິນສົດ ຫຼື ເງິນໂອນຊ່ອງໃດຊ່ອງໜຶ່ງ ອີກຊ່ອງໜຶ່ງຈະຄຳນວນຍອດທີ່ເຫຼືອໃຫ້ອັດຕະໂນມັດ */
+$('splitCashAmount').addEventListener('input', function(){
+  var cashAmt = parseAmount(this.value);
+  var remain = finalCartTotal() - cashAmt;
+  $('splitTransferAmount').value = fmt(remain > 0 ? remain : 0);
+});
+$('splitTransferAmount').addEventListener('input', function(){
+  var transferAmt = parseAmount(this.value);
+  var remain = finalCartTotal() - transferAmt;
+  $('splitCashAmount').value = fmt(remain > 0 ? remain : 0);
+});
+/* ສ່ວນຫຼຸດ: ພິມແລ້ວອັບເດດຍອດລວມທັງໝົດ (ແລະຍອດແຍກຈ່າຍເລີ່ມຕົ້ນ) ທັນທີ */
+$('cartDiscount').addEventListener('input', function(){
+  renderCart();
+  if (payType === 'split' && document.activeElement !== $('splitCashAmount') && document.activeElement !== $('splitTransferAmount')) {
+    $('splitCashAmount').value = fmt(finalCartTotal());
+    $('splitTransferAmount').value = fmt(0);
+  }
+});
+attachAmountFormatting(['pPrice','pStockQty','pMinStock','iAmount','eAmount','closeCash','closeTransfer','closeExpAmount','splitCashAmount','splitTransferAmount','cartDiscount']);
+
+$('checkoutBtn').addEventListener('click', function(){
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  if (!STATE.cart.length) { toast('❌ ກະຕ່າວ່າງເປົ່າ'); return; }
+  var items = STATE.cart.map(function(l){
+    var d = lineDiscount(l);
+    var nm = l.name;
+    if (d) nm += ' (ຫຼຸດ ' + (l.discType === 'pct' ? (l.discVal + '% = ') : '') + fmt(d) + ' ກີບ)';
+    return { productId: l.productId, name: nm, qty: l.qty, price: l.price };
+  });
+  /* backend ຄິດ Total = ລາຄາເຕັມ − discount, ສະນັ້ນສົ່ງສ່ວນຫຼຸດແຕ່ລະເມນູ + ສ່ວນຫຼຸດທັງບິນ ລວມກັນ */
+  var discount = cartLineDiscountTotal() + cartDiscount();
+  var sale = { branchId: STATE.currentBranch, paymentType: payType, items: items, note: $('saleNote').value || '', employeeId: $('saleEmployee').value || '', discount: discount };
+  if (payType === 'split') {
+    var cashAmt = parseAmount($('splitCashAmount').value);
+    var transferAmt = parseAmount($('splitTransferAmount').value);
+    if (Math.abs((cashAmt + transferAmt) - finalCartTotal()) > 1) { toast('❌ ຍອດສົດ+ໂອນ ຕ້ອງເທົ່າກັບຍອດລວມ (ຫຼັງຫຼຸດ)'); return; }
+    sale.cashAmount = cashAmt;
+    sale.transferAmount = transferAmt;
+  }
+  /* clientId ຄົງທີ່ ໃຊ້ໃຫ້ server (Code.gs) ກັນການບັນທຶກຊ້ຳ — ສຳຄັນສຳລັບທັງກໍລະນີສົ່ງອອບລາຍ ແລະ ກໍລະນີ fetch
+     ຂາດຕອນຫຼັງ server ບັນທຶກແລ້ວແຕ່ຄຳຕອບບໍ່ມາຮອດ (ບໍ່ງັ້ນການລອງໃໝ່ຈະສ້າງບິນຊ້ຳ) */
+  sale.clientId = genClientId();
+  var heldIdToClear = STATE.resumingHeldBillId;
+
+  function finishCheckoutUI(){
+    items.forEach(function(it){ adjustLocalStock(STATE.currentBranch, it.productId, -it.qty); });
+    STATE.cart = [];
+    $('saleNote').value = '';
+    $('holdCustomerName').value = '';
+    $('cartDiscount').value = '';
+    $('splitCashAmount').value = ''; $('splitTransferAmount').value = '';
+    setPayType('cash');
+    $('cartModal').classList.remove('show');
+    renderCart();
+    renderPOS();
+    bumpPaidTodayCount(1);
+    STATE.resumingHeldBillId = null;
+    if (heldIdToClear) {
+      if (navigator.onLine) run('deleteHeldBill', [heldIdToClear], function(){ refreshHeldBills(); });
+      else queueOfflineCall('deleteHeldBill', [heldIdToClear]);
+    }
+  }
+
+  if (!navigator.onLine) {
+    queueOfflineCall('recordSale', [sale]);
+    invalidateDataCache();
+    toast('📴 ອອບລາຍ — ບັນທຶກລາຍການຂາຍລໍຖ້າສົ່ງ (' + fmt(finalCartTotal()) + ' ກີບ)');
+    finishCheckoutUI();
+    return;
+  }
+  run('recordSale', [sale], function(res){
+    invalidateDataCache();
+    toast('✅ ຂາຍສຳເລັດ ' + fmt(res.total) + ' ກີບ');
+    finishCheckoutUI();
+  }, function(msg, isNetworkErr){
+    if (!isNetworkErr) return; /* error ທຸລະກິດ: run() ສະແດງ toast ແລ້ວ, ປ່ອຍໃຫ້ຜູ້ໃຊ້ແກ້ໄຂແລ້ວກົດຂາຍໃໝ່ */
+    queueOfflineCall('recordSale', [sale]);
+    invalidateDataCache();
+    toast('📴 ສົ່ງບໍ່ໄດ້ (ເນັດຂາດ) — ບັນທຶກລາຍການຂາຍລໍຖ້າສົ່ງ (' + fmt(finalCartTotal()) + ' ກີບ)');
+    finishCheckoutUI();
+  }, { silentNetworkError: true });
+});
+
+/* ---------- today sales / ບິນຈ່າຍແລ້ວ ---------- */
+function payIconFor(s){
+  return s.PaymentType === 'cash' ? '💵' : (s.PaymentType === 'transfer' ? '🏦' : '🔀');
+}
+function renderTodaySales(){
+  runCachedThenRefresh('getRecentData', [2], function(data){
+    var today = todayStr();
+    var rows = data.sales.filter(function(s){ return s.Date === today && s.BranchID === STATE.currentBranch; });
+    STATE.paidTodayCount = rows.length;
+    $('paidBillsChip').textContent = '✅ ບິນຈ່າຍແລ້ວ ' + rows.length;
+  });
+}
+/** ອັບເດດຕົວນັບ "ບິນຈ່າຍແລ້ວ" ຢູ່ໜ້າຈໍທັນທີ ໂດຍບໍ່ຕ້ອງເອີ້ນ server ຄືນ (ໄວກວ່າ renderTodaySales ທີ່ຕ້ອງດຶງຂໍ້ມູນໃໝ່ທຸກຄັ້ງ) — ໃຊ້ຫຼັງຂາຍ/ຍົກເລີກບິນ */
+function bumpPaidTodayCount(delta){
+  STATE.paidTodayCount = Math.max(0, (STATE.paidTodayCount || 0) + delta);
+  $('paidBillsChip').textContent = '✅ ບິນຈ່າຍແລ້ວ ' + STATE.paidTodayCount;
+}
+
+/* ອັບເດດຮອບ 15: "ບິນຈ່າຍແລ້ວ" ດຽວນີ້ເບິ່ງບິນຍ້ອນຫຼັງໄດ້ (ບໍ່ສະເພາະມື້ນີ້) — ມີ ◀ ▶ ແລະ ຊ່ອງເລືອກວັນທີ.
+   ມື້ອື່ນທີ່ບໍ່ແມ່ນມື້ນີ້: ເບິ່ງໄດ້ຢ່າງດຽວ (ບໍ່ສະແດງປຸ່ມ 🗑️ ຍົກເລີກບິນ) ເພາະການຍົກເລີກບິນເກົ່າອາດເຮັດໃຫ້ຍອດ
+   ທີ່ປິດບັນຊີໄປແລ້ວຂອງມື້ນັ້ນບໍ່ຕົງກັນແບບງຽບໆ (voidSale ບໍ່ໄດ້ກວດວ່າມື້ນັ້ນປິດບັນຊີແລ້ວຫຼືບໍ່) */
+function openPaidBillsModal(){
+  $('paidBillsDate').value = todayStr();
+  renderPaidBillsForSelectedDate();
+  $('paidBillsModal').classList.add('show');
+}
+$('paidBillsChip').addEventListener('click', openPaidBillsModal);
+$('closePaidBillsBtn').addEventListener('click', function(){ $('paidBillsModal').classList.remove('show'); });
+
+function renderPaidBillsForSelectedDate(){
+  var dateStr = $('paidBillsDate').value || todayStr();
+  var daysBack = Math.max(2, daysBetweenStr(dateStr, todayStr()) + 2);
+  runCachedThenRefresh('getRecentData', [daysBack], function(data){
+    var rows = data.sales.filter(function(s){ return s.Date === dateStr && s.BranchID === STATE.currentBranch; });
+    rows.sort(function(a, b){ return a.Time < b.Time ? 1 : -1; });
+    var itemsBySale = {};
+    data.items.forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
+    renderPaidBillsModal(rows, itemsBySale, dateStr === todayStr());
+    if (dateStr === todayStr()) {
+      STATE.paidTodayCount = rows.length;
+      $('paidBillsChip').textContent = '✅ ບິນຈ່າຍແລ້ວ ' + rows.length;
+    }
+  });
+}
+$('paidBillsDate').addEventListener('change', function(){
+  if ($('paidBillsDate').value > todayStr()) $('paidBillsDate').value = todayStr();
+  renderPaidBillsForSelectedDate();
+});
+$('paidBillsDatePrev').addEventListener('click', function(){
+  $('paidBillsDate').value = shiftDateStr($('paidBillsDate').value, -1);
+  renderPaidBillsForSelectedDate();
+});
+$('paidBillsDateNext').addEventListener('click', function(){
+  var next = shiftDateStr($('paidBillsDate').value, 1);
+  $('paidBillsDate').value = (next > todayStr()) ? todayStr() : next;
+  renderPaidBillsForSelectedDate();
+});
+
+function renderPaidBillsModal(rows, itemsBySale, allowVoid){
+  var box = $('paidBillsList');
+  box.innerHTML = '';
+  rows.forEach(function(s){
+    var items = itemsBySale[s.ID] || [];
+    var itNames = items.map(function(it){ return it.ProductName + ' x' + it.Qty; }).join(', ');
+    var line = document.createElement('div');
+    line.className = 'held-line clickable-row';
+    line.innerHTML = '<div class="nm">' + s.Time + ' · ' + escapeHtml(itNames || 'ການຂາຍ') + '<div class="meta">' + payIconFor(s) + (s.PaymentType === 'split' ? ' ແຍກຈ່າຍ (💵' + fmt(s.CashAmount) + ' · 🏦' + fmt(s.TransferAmount) + ')' : (s.PaymentType === 'cash' ? ' ເງິນສົດ' : ' ເງິນໂອນ')) + '</div></div>' +
+      '<div class="tot">' + fmt(s.Total) + '</div>';
+    line.addEventListener('click', function(){ showSaleDetail(s, items); });
+    if (allowVoid) {
+      var delBtn = document.createElement('button');
+      delBtn.className = 'icon-btn owner-only'; delBtn.textContent = '🗑️';
+      delBtn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        confirmVoid(s.ID, s.BranchID, items, function(){
+          line.remove();
+          $('paidBillsEmpty').style.display = box.children.length ? 'none' : 'block';
+        });
+      });
+      line.appendChild(delBtn);
+    }
+    box.appendChild(line);
+  });
+  $('paidBillsEmpty').style.display = rows.length ? 'none' : 'block';
+}
+
+function confirmVoid(saleId, branchId, items, after){
+  confirmModal('ຍົກເລີກລາຍການຂາຍນີ້ (ສະຕັອກຈະຄືນ)?', { danger: true, okLabel: 'ຍົກເລີກບິນ' }).then(function(ok){
+  if (!ok) return;
+  /* ຮອບ 22: ຍົກເລີກບິນແລ້ວໃຫ້ແຖວຫາຍທັນທີ (ສະຕັອກ/ຕົວນັບປັບທັນທີ) ແລ້ວຄ່ອຍສົ່ງຄຳສັ່ງໄປ server ເບື້ອງຫຼັງ —
+     ຖ້າ server ປະຕິເສດ/ເນັດຂາດ ຈຶ່ງຍ້ອນຄືນທຸກຢ່າງແລະໂຫຼດບິນຈິງຄືນມາສະແດງ */
+  items.forEach(function(it){ adjustLocalStock(branchId, it.ProductID, Number(it.Qty) || 0); });
+  renderPOS();
+  bumpPaidTodayCount(-1);
+  purgeSaleFromCaches_(saleId);
+  toast('✅ ຍົກເລີກແລ້ວ');
+  if (after) after();
+  run('voidSale', [saleId], function(){
+    invalidateDataCache();
+  }, function(msg, isNetworkErr){
+    items.forEach(function(it){ adjustLocalStock(branchId, it.ProductID, -(Number(it.Qty) || 0)); });
+    renderPOS();
+    bumpPaidTodayCount(1);
+    invalidateDataCache();
+    toast(isNetworkErr ? '❌ ເນັດຂັດຂ້ອງ ຍົກເລີກບິນບໍ່ສຳເລັດ — ກຳລັງໂຫຼດບິນຄືນ' : ('❌ ຍົກເລີກບິນບໍ່ສຳເລັດ: ' + msg));
+    if ($('paidBillsModal').classList.contains('show')) renderPaidBillsForSelectedDate();
+  }, { silent: true });
+  });
+}
+
+function showSaleDetail(sale, items){
+  var payLabel = sale.PaymentType === 'cash' ? '💵 ເງິນສົດ' : (sale.PaymentType === 'transfer' ? '🏦 ເງິນໂອນ' : '🔀 ແຍກຈ່າຍ');
+  $('saleDetailMeta').textContent = sale.Date + ' ' + sale.Time + ' · ' + payLabel + (employeeName(sale.EmployeeID) ? ' · 👤 ' + employeeName(sale.EmployeeID) : '') + (sale.Note ? ' · ' + sale.Note : '');
+  var box = $('saleDetailLines');
+  box.innerHTML = '';
+  items.forEach(function(it){
+    var row = document.createElement('div');
+    row.className = 'cart-line';
+    row.innerHTML = '<div class="nm">' + escapeHtml(it.ProductName) + '<div class="pr">' + fmt(it.UnitPrice) + ' ກີບ x ' + it.Qty + '</div></div>' +
+      '<div style="font-weight:700;font-size:13.5px">' + fmt(it.LineTotal) + '</div>';
+    box.appendChild(row);
+  });
+  if (sale.PaymentType === 'split') {
+    $('saleDetailSplit').style.display = 'block';
+    $('saleDetailSplit').innerHTML = '💵 ເງິນສົດ: ' + fmt(sale.CashAmount) + ' ກີບ &nbsp;·&nbsp; 🏦 ເງິນໂອນ: ' + fmt(sale.TransferAmount) + ' ກີບ';
+  } else {
+    $('saleDetailSplit').style.display = 'none';
+  }
+  if (Number(sale.Discount) > 0) {
+    $('saleDetailDiscount').style.display = 'block';
+    $('saleDetailDiscount').innerHTML = '🏷️ ສ່ວນຫຼຸດ: -' + fmt(sale.Discount) + ' ກີບ';
+  } else {
+    $('saleDetailDiscount').style.display = 'none';
+  }
+  $('saleDetailTotal').textContent = fmt(sale.Total) + ' ກີບ';
+  $('saleDetailModal').classList.add('show');
+}
+$('closeSaleDetailBtn').addEventListener('click', function(){ $('saleDetailModal').classList.remove('show'); });
+
+/* ---------- products tab ---------- */
+function renderProductCategorySelect(){
+  var sel = $('pCategory');
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">(ບໍ່ມີໝວດ)</option>';
+  shopProductCategories().slice().sort(function(a, b){ return String(a.Name).localeCompare(String(b.Name)); }).forEach(function(c){
+    var o = document.createElement('option'); o.value = c.Name; o.textContent = c.Name; sel.appendChild(o);
+  });
+  sel.value = cur;
+}
+
+function renderCategoryManage(){
+  $('categoryShopName').textContent = shopName(STATE.currentShop);
+  var body = $('categoryBody');
+  body.innerHTML = '';
+  var list = shopProductCategories().slice().sort(function(a, b){ return String(a.Name).localeCompare(String(b.Name)); });
+  list.forEach(function(c){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + escapeHtml(c.Name) + '</td><td></td>';
+    var td = tr.lastElementChild;
+    var btn = document.createElement('button');
+    btn.className = 'icon-btn'; btn.textContent = '✏️';
+    btn.addEventListener('click', function(){
+      promptModal('ຊື່ໝວດໃໝ່:', { value: c.Name, title: 'ແກ້ໄຂໝວດ' }).then(function(nn){
+        if (nn && nn.trim()) run('renameCategory', [c.ID, nn.trim()], function(){ toast('✅ ອັບເດດແລ້ວ'); reloadAll(); });
+      });
+    });
+    td.appendChild(btn);
+    body.appendChild(tr);
+  });
+}
+
+$('addCategoryBtn').addEventListener('click', function(){
+  if (!STATE.currentShop) { toast('❌ ກະລຸນາເລືອກ/ເພີ່ມຮ້ານກ່ອນ'); return; }
+  var name = $('newCategoryName').value.trim();
+  if (!name) { toast('❌ ກະລຸນາປ້ອນຊື່ໝວດ'); return; }
+  run('addCategory', [STATE.currentShop, name], function(){
+    toast('✅ ເພີ່ມໝວດແລ້ວ');
+    $('newCategoryName').value = '';
+    reloadAll();
+  });
+});
+
+/* ---------- ພະນັກງານ ---------- */
+function renderEmployeeSelect(){
+  var sel = $('saleEmployee');
+  if (!sel) return;
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">(ບໍ່ລະບຸ)</option>';
+  shopEmployees().slice().sort(function(a, b){ return String(a.Name).localeCompare(String(b.Name)); }).forEach(function(e){
+    var o = document.createElement('option'); o.value = e.ID; o.textContent = e.Name; sel.appendChild(o);
+  });
+  if (!cur) {
+    var saved = loadSavedEmployee();
+    if (saved && saved.shopId === STATE.currentShop && saved.employeeId && shopEmployees().some(function(e){ return e.ID === saved.employeeId; })) {
+      cur = saved.employeeId;
+    }
+  }
+  sel.value = cur;
+}
+
+function renderEmployeeManage(){
+  $('employeeShopName').textContent = shopName(STATE.currentShop);
+  var body = $('employeeBody');
+  body.innerHTML = '';
+  var list = shopEmployees().slice().sort(function(a, b){ return String(a.Name).localeCompare(String(b.Name)); });
+  list.forEach(function(e){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + escapeHtml(e.Name) + '</td><td></td>';
+    var td = tr.lastElementChild;
+    var btn = document.createElement('button');
+    btn.className = 'icon-btn'; btn.textContent = '✏️';
+    btn.addEventListener('click', function(){
+      promptModal('ຊື່ພະນັກງານໃໝ່:', { value: e.Name, title: 'ແກ້ໄຂພະນັກງານ' }).then(function(nn){
+        if (nn && nn.trim()) run('renameEmployee', [e.ID, nn.trim()], function(){ toast('✅ ອັບເດດແລ້ວ'); reloadAll(); });
+      });
+    });
+    td.appendChild(btn);
+    body.appendChild(tr);
+  });
+}
+
+$('addEmployeeBtn').addEventListener('click', function(){
+  if (!STATE.currentShop) { toast('❌ ກະລຸນາເລືອກ/ເພີ່ມຮ້ານກ່ອນ'); return; }
+  var name = $('newEmployeeName').value.trim();
+  if (!name) { toast('❌ ກະລຸນາປ້ອນຊື່ພະນັກງານ'); return; }
+  run('addEmployee', [STATE.currentShop, name], function(){
+    toast('✅ ເພີ່ມພະນັກງານແລ້ວ');
+    $('newEmployeeName').value = '';
+    reloadAll();
+  });
+});
+
+/* ຈື່ຊື່ພະນັກງານທີ່ເລືອກໄວ້ໃນເຄື່ອງນີ້ ເພື່ອຕອນຂາຍເທື່ອຕໍ່ໄປຈະຂຶ້ນຊື່ເກົ່າໃຫ້ອັດຕະໂນມັດ ບໍ່ຕ້ອງເລືອກຊ້ຳ */
+$('saleEmployee').addEventListener('change', function(){
+  saveSelectedEmployee(STATE.currentShop, this.value);
+});
+
+/* ອັບເດດຮອບ 18: ເກັບລາຍການສິນຄ້າທີ່ຜູ້ໃຊ້ຕິກເລືອກໄວ້ (ເພື່ອເປີດ/ປິດການຂາຍພ້ອມກັນຫຼາຍລາຍການ) */
+var SELECTED_PRODUCT_IDS_ = {};
+function renderProducts(){
+  $('stockBranchName').textContent = branchName(STATE.currentBranch);
+  var body = $('prodBody');
+  body.innerHTML = '';
+  var list = shopProducts().slice().sort(function(a, b){
+    var ca = a.Category || '', cb = b.Category || '';
+    if (ca !== cb) return ca < cb ? -1 : 1;
+    return String(a.Name).localeCompare(String(b.Name));
+  });
+  /* ລຶບການເລືອກທີ່ບໍ່ມີໃນລາຍການປັດຈຸບັນອອກ (ເຊັ່ນ ປ່ຽນຮ້ານ/ສາຂາໄປແລ້ວ) */
+  var presentIds = {};
+  list.forEach(function(p){ presentIds[p.ID] = true; });
+  Object.keys(SELECTED_PRODUCT_IDS_).forEach(function(id){ if (!presentIds[id]) delete SELECTED_PRODUCT_IDS_[id]; });
+  /* ອັບເດດຮອບ 19: ລາຍການສິນຄ້າ ປ່ຽນຈາກຕາຕະລາງ ມາເປັນລາຍການແບບກ່ອງ (card) — ງ່າຍກວ່າໃຊ້ງານໃນມືຖື
+     ແລະ ປຸ່ມ action (ແກ້ໄຂ/ເປີດ-ປິດ) ລວມເປັນເມນູ ⋮ ດຽວ ແທນການວາງ icon ຫຼາຍໆອັນ */
+  var lastCat = undefined;
+  list.forEach(function(p){
+    var cat = p.Category || '';
+    if (cat !== lastCat) {
+      lastCat = cat;
+      var catHead = document.createElement('div');
+      catHead.className = 'pcat-head';
+      catHead.textContent = cat || 'ບໍ່ມີໝວດ';
+      body.appendChild(catHead);
+    }
+    var qty = stockQty(p.ID, STATE.currentBranch);
+    var tracked = hasStockRow(p.ID, STATE.currentBranch);
+    var low = tracked && Number(p.MinStock) > 0 && qty <= Number(p.MinStock);
+    var item = document.createElement('div');
+    item.className = 'pitem';
+    var thumb = p.Image ? '<img class="pi-thumb" src="' + p.Image + '">' : '<div class="pi-thumb noimg">📦</div>';
+    item.innerHTML = '<input type="checkbox" class="pi-cb">' + thumb +
+      '<div class="pi-info">' +
+      '<div class="pi-name">' + escapeHtml(p.Name) + (p.Active === 'N' ? ' <span class="badge no">ປິດ</span>' : '') + (low ? ' <span class="badge no">ສະຕັອກຕໍ່າ</span>' : '') + '</div>' +
+      '<div class="pi-meta">' + escapeHtml(p.Category || 'ບໍ່ມີໝວດ') + '</div>' +
+      '<div class="pi-price">' + fmt(p.Price) + ' ກີບ</div>' +
+      '</div>' +
+      '<div class="pi-stock"><input type="text" value="' + qty + '" inputmode="decimal"></div>';
+    var selCb = item.querySelector('.pi-cb');
+    selCb.checked = !!SELECTED_PRODUCT_IDS_[p.ID];
+    selCb.addEventListener('change', function(){
+      if (selCb.checked) SELECTED_PRODUCT_IDS_[p.ID] = true; else delete SELECTED_PRODUCT_IDS_[p.ID];
+      updateProdBulkBar();
+    });
+    var stockInput = item.querySelector('.pi-stock input');
+    stockInput.addEventListener('change', function(){
+      var v = parseAmount(this.value);
+      run('setStock', [STATE.currentBranch, p.ID, v], function(){ toast('✅ ອັບເດດສະຕັອກແລ້ວ'); reloadAll(); });
+    });
+    var dd = makeDropdown([
+      { icon: '✏️', label: 'ແກ້ໄຂສິນຄ້າ', onClick: function(){ startEditProduct(p); } },
+      {
+        icon: p.Active === 'N' ? '🔓' : '🚫', label: p.Active === 'N' ? 'ເປີດໃຊ້ຄືນ' : 'ປິດ (ເຊົາຂາຍ)', danger: p.Active !== 'N',
+        onClick: function(){ run('setProductActive', [p.ID, p.Active === 'N'], function(){ toast('✅ ອັບເດດແລ້ວ'); reloadAll(); }); }
+      }
+    ]);
+    item.appendChild(dd);
+    body.appendChild(item);
+  });
+  $('prodCountChip').textContent = list.length + ' ລາຍການ';
+  updateProdBulkBar();
+}
+
+/* ອັບເດດຮອບ 18: ສະແດງ/ເຊື່ອງແຖບປຸ່ມເປີດ-ປິດລາຍການທີ່ຕິກເລືອກໄວ້ ແລະ ອັບເດດສະຖານະ checkbox "ເລືອກທັງໝົດ" */
+function updateProdBulkBar(){
+  var ids = Object.keys(SELECTED_PRODUCT_IDS_);
+  var bar = $('prodBulkBar');
+  bar.style.display = ids.length ? 'flex' : 'none';
+  $('prodBulkCount').textContent = 'ເລືອກ ' + ids.length + ' ລາຍການ';
+  var allCb = $('prodSelectAll');
+  var total = shopProducts().length;
+  allCb.checked = total > 0 && ids.length === total;
+  allCb.indeterminate = ids.length > 0 && ids.length < total;
+}
+
+$('prodSelectAll').addEventListener('change', function(){
+  var checked = this.checked;
+  shopProducts().forEach(function(p){
+    if (checked) SELECTED_PRODUCT_IDS_[p.ID] = true; else delete SELECTED_PRODUCT_IDS_[p.ID];
+  });
+  renderProducts();
+});
+
+/* ອັບເດດຮອບ 18: ເປີດໃຊ້/ປິດການຂາຍຫຼາຍລາຍການພ້ອມກັນ ດ້ວຍການເອີ້ນ API ຄັ້ງດຽວ (setProductActiveBulk)
+   ແທນທີ່ຈະເອີ້ນເທື່ອລະລາຍການ ເຊິ່ງຈະຊ້າ ເພາະແຕ່ລະຄັ້ງທີ່ເອີ້ນ Apps Script ໃຊ້ເວລາ 1-4 ວິນາທີ */
+$('prodBulkOnBtn').addEventListener('click', function(){
+  var ids = Object.keys(SELECTED_PRODUCT_IDS_);
+  if (!ids.length) return;
+  run('setProductActiveBulk', [ids, true], function(){
+    toast('✅ ເປີດໃຊ້ແລ້ວ ' + ids.length + ' ລາຍການ');
+    SELECTED_PRODUCT_IDS_ = {};
+    reloadAll();
+  });
+});
+
+$('prodBulkOffBtn').addEventListener('click', function(){
+  var ids = Object.keys(SELECTED_PRODUCT_IDS_);
+  if (!ids.length) return;
+  run('setProductActiveBulk', [ids, false], function(){
+    toast('✅ ປິດແລ້ວ ' + ids.length + ' ລາຍການ');
+    SELECTED_PRODUCT_IDS_ = {};
+    reloadAll();
+  });
+});
+
+$('prodBulkClearBtn').addEventListener('click', function(){
+  SELECTED_PRODUCT_IDS_ = {};
+  renderProducts();
+});
+
+function startEditProduct(p){
+  STATE.editingProductId = p.ID;
+  $('pId').value = p.ID;
+  $('pName').value = p.Name;
+  var catSel = $('pCategory');
+  if (p.Category && !Array.prototype.some.call(catSel.options, function(o){ return o.value === p.Category; })) {
+    var catOpt = document.createElement('option'); catOpt.value = p.Category; catOpt.textContent = p.Category + ' (ເກົ່າ)'; catSel.appendChild(catOpt);
+  }
+  catSel.value = p.Category || '';
+  $('pUnit').value = p.Unit || '';
+  $('pPrice').value = p.Price;
+  $('pMinStock').value = p.MinStock || '';
+  $('pImageFile').value = '';
+  $('pImageData').value = p.Image || '';
+  if (p.Image) { $('pImagePreview').src = p.Image; $('pImagePreviewWrap').style.display = 'flex'; }
+  else { $('pImagePreviewWrap').style.display = 'none'; }
+  if (p.Category || p.Unit || p.MinStock || p.Image) { $('prodMoreSec').open = true; }
+  $('pAddStock').checked = false;
+  $('pStockFields').style.display = 'none';
+  $('pStockQty').value = '';
+  $('pStockDate').value = todayStr();
+  $('prodFormTitle').textContent = '✏️ ແກ້ໄຂສິນຄ້າ: ' + p.Name;
+  $('prodCancelBtn').style.display = 'inline-block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('prodCancelBtn').addEventListener('click', function(){ resetProductForm(); });
+
+function resetProductForm(){
+  STATE.editingProductId = null;
+  $('prodForm').reset();
+  $('pId').value = '';
+  $('pImageData').value = '';
+  $('pImagePreviewWrap').style.display = 'none';
+  $('prodMoreSec').open = false;
+  $('pAddStock').checked = false;
+  $('pStockFields').style.display = 'none';
+  $('pStockQty').value = '';
+  $('pStockDate').value = todayStr();
+  $('prodFormTitle').textContent = '➕ ເພີ່ມສິນຄ້າໃໝ່';
+  $('prodCancelBtn').style.display = 'none';
+}
+
+$('pAddStock').addEventListener('change', function(){
+  $('pStockFields').style.display = this.checked ? 'grid' : 'none';
+  if (this.checked && !$('pStockDate').value) { $('pStockDate').value = todayStr(); }
+});
+
+$('prodForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!STATE.currentShop) { toast('❌ ກະລຸນາເລືອກ/ເພີ່ມຮ້ານກ່ອນ'); return; }
+  var p = {
+    id: $('pId').value || null,
+    shopId: STATE.currentShop,
+    name: $('pName').value.trim(),
+    category: $('pCategory').value.trim(),
+    unit: $('pUnit').value.trim(),
+    price: parseAmount($('pPrice').value),
+    minStock: parseAmount($('pMinStock').value),
+    image: $('pImageData').value || ''
+  };
+  if (!p.name) { toast('❌ ກະລຸນາປ້ອນຊື່ສິນຄ້າ'); return; }
+  var addStock = $('pAddStock').checked;
+  var stockQty = parseAmount($('pStockQty').value);
+  var stockDate = $('pStockDate').value || todayStr();
+  if (addStock && stockQty > 0 && !STATE.currentBranch) {
+    toast('❌ ກະລຸນາເລືອກສາຂາກ່ອນ ເພື່ອເພີ່ມສະຕັອກ'); return;
+  }
+  run('saveProduct', [p], function(res){
+    var pid = p.id || (res && res.id);
+    function done(){ toast('✅ ບັນທຶກສິນຄ້າແລ້ວ'); resetProductForm(); reloadAll(); }
+    if (addStock && stockQty > 0 && STATE.currentBranch && pid) {
+      run('addStockIn', [{ date: stockDate, branchId: STATE.currentBranch, productId: pid, productName: p.name, qty: stockQty, note: 'ສະຕັອກເລີ່ມຕົ້ນ' }], done);
+    } else {
+      done();
+    }
+  });
+});
+
+/* ---------- shops tab ---------- */
+function renderShops(){
+  var body = $('shopBody');
+  body.innerHTML = '';
+  STATE.shops.forEach(function(s){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + escapeHtml(s.Name) + '</td><td></td>';
+    var td = tr.lastElementChild;
+    var btn = document.createElement('button');
+    btn.className = 'icon-btn'; btn.textContent = '✏️';
+    btn.addEventListener('click', function(){
+      promptModal('ຊື່ຮ້ານໃໝ່:', { value: s.Name, title: 'ແກ້ໄຂຮ້ານ' }).then(function(nn){
+        if (nn && nn.trim()) run('renameShop', [s.ID, nn.trim()], function(){ toast('✅ ອັບເດດແລ້ວ'); reloadAll(); });
+      });
+    });
+    td.appendChild(btn);
+    body.appendChild(tr);
+  });
+}
+
+$('addShopBtn').addEventListener('click', function(){
+  var name = $('newShopName').value.trim();
+  if (!name) { toast('❌ ກະລຸນາປ້ອນຊື່ຮ້ານ'); return; }
+  run('addShop', [name], function(res){
+    toast('✅ ເພີ່ມຮ້ານແລ້ວ');
+    $('newShopName').value = '';
+    STATE.currentShop = res.ID;
+    STATE.currentBranch = null;
+    reloadAll();
+  });
+});
+
+/* ---------- branches tab ---------- */
+function renderBranches(){
+  $('branchShopName').textContent = shopName(STATE.currentShop);
+  var body = $('branchBody');
+  body.innerHTML = '';
+  shopBranches().forEach(function(b){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + escapeHtml(b.Name) + '</td><td></td>';
+    var td = tr.lastElementChild;
+    var btn = document.createElement('button');
+    btn.className = 'icon-btn'; btn.textContent = '✏️';
+    btn.addEventListener('click', function(){
+      promptModal('ຊື່ສາຂາໃໝ່:', { value: b.Name, title: 'ແກ້ໄຂສາຂາ' }).then(function(nn){
+        if (nn && nn.trim()) run('renameBranch', [b.ID, nn.trim()], function(){ toast('✅ ອັບເດດແລ້ວ'); reloadAll(); });
+      });
+    });
+    td.appendChild(btn);
+    body.appendChild(tr);
+  });
+}
+
+$('addBranchBtn').addEventListener('click', function(){
+  if (!STATE.currentShop) { toast('❌ ກະລຸນາເລືອກ/ເພີ່ມຮ້ານກ່ອນ'); return; }
+  var name = $('newBranchName').value.trim();
+  if (!name) { toast('❌ ກະລຸນາປ້ອນຊື່ສາຂາ'); return; }
+  run('addBranch', [STATE.currentShop, name], function(res){
+    toast('✅ ເພີ່ມສາຂາແລ້ວ');
+    $('newBranchName').value = '';
+    STATE.currentBranch = res.ID;
+    reloadAll();
+  });
+});
+
+/* ---------- expenses tab ---------- */
+function renderExpenseCategorySelect(){
+  [$('eCategory'), $('closeExpCategory')].forEach(function(sel){
+    sel.innerHTML = '';
+    STATE.expenseCategories.forEach(function(c){
+      var o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o);
+    });
+  });
+}
+
+function renderIncomeCategorySelect(){
+  var sel = $('iCategory');
+  sel.innerHTML = '';
+  STATE.incomeCategories.forEach(function(c){
+    var o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o);
+  });
+}
+
+$('incForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var e = {
+    branchId: STATE.currentBranch,
+    date: $('iDate').value,
+    category: $('iCategory').value,
+    item: $('iItem').value.trim(),
+    amount: parseAmount($('iAmount').value),
+    paymentType: $('iPayType').value,
+    note: $('iNote').value.trim()
+  };
+  if (!e.amount) { toast('❌ ກະລຸນາປ້ອນຈຳນວນເງິນ'); return; }
+  run('addIncome', [e], function(){
+    invalidateDataCache();
+    toast('✅ ບັນທຶກລາຍຮັບແລ້ວ');
+    $('iItem').value = ''; $('iAmount').value = ''; $('iNote').value = ''; $('iDate').value = todayStr();
+    renderExpenses();
+  });
+});
+
+$('expForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var e = {
+    branchId: STATE.currentBranch,
+    date: $('eDate').value,
+    category: ownerCategory_($('eCategory').value, $('eOwner').value),
+    item: $('eItem').value.trim(),
+    amount: parseAmount($('eAmount').value),
+    paymentType: $('ePayType').value,
+    note: $('eNote').value.trim()
+  };
+  if (!e.amount) { toast('❌ ກະລຸນາປ້ອນຈຳນວນເງິນ'); return; }
+  run('addExpense', [e], function(){
+    invalidateDataCache();
+    toast('✅ ບັນທຶກລາຍຈ່າຍແລ້ວ');
+    $('eItem').value = ''; $('eAmount').value = ''; $('eNote').value = ''; $('eDate').value = todayStr();
+    renderExpenses();
+  });
+});
+
+$('payoutForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var partner = $('poPartner').value;
+  var amount = parseAmount($('poAmount').value);
+  if (!amount) { toast('❌ ກະລຸນາປ້ອນຈຳນວນເງິນ'); return; }
+  var e = {
+    branchId: STATE.currentBranch,
+    date: $('poDate').value,
+    category: PAYOUT_PREFIX + partner,
+    item: 'ຈ່າຍສ່ວນແບ່ງໃຫ້ ' + partner,
+    amount: amount,
+    paymentType: $('poPayType').value,
+    note: $('poNote').value.trim()
+  };
+  run('addExpense', [e], function(){
+    invalidateDataCache();
+    toast('✅ ບັນທຶກການຈ່າຍສ່ວນແບ່ງໃຫ້ ' + partner + ' ແລ້ວ');
+    $('poAmount').value = ''; $('poNote').value = ''; $('poDate').value = todayStr();
+    renderExpenses();
+    renderPayoutBalance();
+  });
+});
+
+function renderExpenses(){
+  runCachedThenRefresh('getRecentData', [60], function(data){
+    var itemsBySale = {};
+    data.items.forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
+
+    var saleRows = data.sales.filter(function(s){ return s.BranchID === STATE.currentBranch; }).map(function(s){
+      var names = (itemsBySale[s.ID] || []).map(function(it){ return it.ProductName + ' x' + it.Qty; }).join(', ');
+      return { date: s.Date, time: s.Time || '', type: 'sale', label: names || 'ການຂາຍ', amount: Number(s.Total) || 0, sale: s, items: itemsBySale[s.ID] || [] };
+    });
+    var incomeRows = (data.incomes || []).filter(function(e){ return e.BranchID === STATE.currentBranch; }).map(function(e){
+      return { date: e.Date, time: '', type: 'income', label: (e.Category ? e.Category + ' · ' : '') + (e.Item || ''), amount: Number(e.Amount) || 0, income: e };
+    });
+    var expenseRows = data.expenses.filter(function(e){ return e.BranchID === STATE.currentBranch; }).map(function(e){
+      return { date: e.Date, time: '', type: 'expense', label: (e.Category ? e.Category + ' · ' : '') + (e.Item || ''), amount: -(Number(e.Amount) || 0), expense: e };
+    });
+    var rows = saleRows.concat(incomeRows).concat(expenseRows);
+    rows.sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (a.time || '') < (b.time || '') ? 1 : -1;
+    });
+
+    var inCash = 0, inTransfer = 0, outCash = 0, outTransfer = 0;
+    data.sales.filter(function(s){ return s.BranchID === STATE.currentBranch; }).forEach(function(s){
+      if (s.PaymentType === 'split') { inCash += Number(s.CashAmount) || 0; inTransfer += Number(s.TransferAmount) || 0; }
+      else if (s.PaymentType === 'transfer') inTransfer += Number(s.Total) || 0; else inCash += Number(s.Total) || 0;
+    });
+    (data.incomes || []).filter(function(e){ return e.BranchID === STATE.currentBranch; }).forEach(function(e){
+      if (e.PaymentType === 'transfer') inTransfer += Number(e.Amount) || 0; else inCash += Number(e.Amount) || 0;
+    });
+    data.expenses.filter(function(e){ return e.BranchID === STATE.currentBranch; }).forEach(function(e){
+      if (e.PaymentType === 'transfer') outTransfer += Number(e.Amount) || 0; else outCash += Number(e.Amount) || 0;
+    });
+    var balance = (inCash + inTransfer) - (outCash + outTransfer);
+    $('expCards').innerHTML =
+      '<div class="scard"><div class="label">💵 ຮັບສົດ</div><div class="val">' + fmt(inCash) + '</div></div>' +
+      '<div class="scard"><div class="label">🏦 ຮັບໂອນ</div><div class="val">' + fmt(inTransfer) + '</div></div>' +
+      '<div class="scard"><div class="label">💸 ຈ່າຍສົດ</div><div class="val" style="color:var(--out)">' + fmt(outCash) + '</div></div>' +
+      '<div class="scard"><div class="label">📤 ຈ່າຍໂອນ</div><div class="val" style="color:var(--out)">' + fmt(outTransfer) + '</div></div>' +
+      '<div class="scard ' + (balance < 0 ? 'neg' : 'net') + '"><div class="label">ຍອດເຫຼືອ</div><div class="val">' + fmt(balance) + '</div></div>';
+
+    var body = $('expBody');
+    body.innerHTML = '';
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      var isIncome = r.type === 'sale' || r.type === 'income';
+      var isPayout = r.type === 'expense' && payoutOwner_(r.expense);
+      var badge = isIncome ? '<span class="badge ok">ລາຍຮັບ</span>' : (isPayout ? '<span class="badge no">ສ່ວນແບ່ງ</span>' : '<span class="badge no">ລາຍຈ່າຍ</span>');
+      var amtColor = isIncome ? 'var(--in)' : 'var(--out)';
+      var amtText = (isIncome ? '+' : '') + fmt(r.amount);
+      tr.innerHTML = '<td>' + r.date + '</td><td>' + badge + '</td><td>' + escapeHtml(r.label) + '</td><td class="num" style="color:' + amtColor + '">' + amtText + '</td><td></td>';
+      var td = tr.lastElementChild;
+      if (r.type === 'sale') {
+        tr.className = 'clickable-row';
+        tr.addEventListener('click', function(){ showSaleDetail(r.sale, r.items); });
+      } else if (r.type === 'income') {
+        var incBtn = document.createElement('button');
+        incBtn.className = 'icon-btn owner-only'; incBtn.textContent = '🗑️';
+        incBtn.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          confirmModal('ລຶບລາຍຮັບນີ້?', { danger: true, okLabel: 'ລຶບ' }).then(function(ok){
+            if (!ok) return;
+            run('deleteIncome', [r.income.ID], function(){ invalidateDataCache(); toast('✅ ລຶບແລ້ວ'); renderExpenses(); });
+          });
+        });
+        td.appendChild(incBtn);
+      } else {
+        var expBtn = document.createElement('button');
+        expBtn.className = 'icon-btn owner-only'; expBtn.textContent = '🗑️';
+        expBtn.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          confirmModal('ລຶບລາຍຈ່າຍນີ້?', { danger: true, okLabel: 'ລຶບ' }).then(function(ok){
+            if (!ok) return;
+            run('deleteExpense', [r.expense.ID], function(){ invalidateDataCache(); toast('✅ ລຶບແລ້ວ'); renderExpenses(); renderPayoutBalance(); });
+          });
+        });
+        td.appendChild(expBtn);
+      }
+      body.appendChild(tr);
+    });
+    $('expEmpty').style.display = rows.length ? 'none' : 'block';
+  });
+}
+
+/* ---------- ຝາກທະນາຄານ (ເອົາເງິນສົດເຂົ້າບັນຊີທະນາຄານ) ---------- */
+function shopBankDeposits(){
+  var ids = {};
+  shopBranches().forEach(function(b){ ids[b.ID] = true; });
+  return (STATE.bankDeposits || []).filter(function(d){ return ids[d.BranchID]; });
+}
+
+function renderBankDeposits(){
+  var rows = shopBankDeposits().slice().sort(function(a, b){
+    if (a.Date !== b.Date) return a.Date < b.Date ? 1 : -1;
+    return String(b.CreatedAt || '').localeCompare(String(a.CreatedAt || ''));
+  });
+  var total = 0;
+  rows.forEach(function(d){ total += Number(d.Amount) || 0; });
+  $('bdTotalVal').textContent = fmt(total);
+  var body = $('bdBody');
+  body.innerHTML = '';
+  rows.forEach(function(d){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + d.Date + '</td><td class="num">' + fmt(Number(d.Amount) || 0) + '</td><td>' + escapeHtml(d.Note || '') + '</td><td>' + escapeHtml(d.By || '') + '</td><td></td>';
+    var td = tr.lastElementChild;
+    var delBtn = document.createElement('button');
+    delBtn.className = 'icon-btn owner-only'; delBtn.textContent = '🗑️';
+    delBtn.addEventListener('click', function(){
+      confirmModal('ລຶບລາຍການຝາກທະນາຄານນີ້?', { danger: true, okLabel: 'ລຶບ' }).then(function(ok){
+      if (!ok) return;
+      run('deleteBankDeposit', [d.ID], function(){
+        STATE.bankDeposits = STATE.bankDeposits.filter(function(x){ return x.ID !== d.ID; });
+        toast('✅ ລຶບແລ້ວ');
+        renderBankDeposits();
+      });
+      });
+    });
+    td.appendChild(delBtn);
+    body.appendChild(tr);
+  });
+  $('bdEmpty').style.display = rows.length ? 'none' : 'block';
+}
+
+$('bankDepForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (!STATE.currentBranch) { toast('❌ ກະລຸນາເລືອກສາຂາ'); return; }
+  var amount = parseAmount($('bdAmount').value);
+  if (!amount) { toast('❌ ກະລຸນາປ້ອນຈຳນວນເງິນ'); return; }
+  var e = {
+    branchId: STATE.currentBranch,
+    date: $('bdDate').value,
+    amount: amount,
+    note: $('bdNote').value.trim(),
+    by: (SESSION && SESSION.user && SESSION.user.name) || ''
+  };
+  run('addBankDeposit', [e], function(res){
+    STATE.bankDeposits.push({ ID: res.id, Date: e.date, BranchID: e.branchId, Amount: e.amount, Note: e.note, By: e.by, CreatedAt: new Date().toISOString() });
+    toast('✅ ບັນທຶກຝາກທະນາຄານແລ້ວ');
+    $('bdAmount').value = ''; $('bdNote').value = ''; $('bdDate').value = todayStr();
+    renderBankDeposits();
+  });
+});
+
+/* ---------- summary tab ---------- */
+var LAO_MONTH_NAMES = ['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
+function fmtDateLao(dstr){
+  var p = dstr.split('-');
+  if (p.length !== 3) return dstr;
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
+/* ---------- ໄລຍະເວລາສະຫຼຸບ (ມື້ນີ້ / ອາທິດນີ້ / ເດືອນນີ້ / ປີນີ້ / ກຳນົດເອງ) ---------- */
+function parseDateStr(s){
+  var p = (s || todayStr()).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function fmtDateStr(d){
+  var mm = String(d.getMonth() + 1); if (mm.length < 2) mm = '0' + mm;
+  var dd = String(d.getDate()); if (dd.length < 2) dd = '0' + dd;
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+function daysBetweenStr(fromStr, toStr){
+  return Math.round((parseDateStr(toStr) - parseDateStr(fromStr)) / 86400000);
+}
+function periodRange(type){
+  var today = todayStr();
+  if (type === 'week') {
+    var d = parseDateStr(today);
+    var dow = d.getDay();
+    var diffToMon = (dow === 0) ? 6 : dow - 1;
+    var mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diffToMon);
+    return { from: fmtDateStr(mon), to: today };
+  }
+  if (type === 'month') {
+    var p = today.split('-');
+    return { from: p[0] + '-' + p[1] + '-01', to: today };
+  }
+  if (type === 'year') {
+    var p2 = today.split('-');
+    return { from: p2[0] + '-01-01', to: today };
+  }
+  return { from: today, to: today }; /* today / fallback */
+}
+function periodTypeLabel(type){
+  return { today: 'ມື້ນີ້', week: 'ອາທິດນີ້', month: 'ເດືອນນີ້', year: 'ປີນີ້', custom: 'ກຳນົດເອງ' }[type] || type;
+}
+/* ---------- ເລື່ອນໄລຍະເວລາເປັນເດືອນ (ສຳລັບ Dashboard, ອັບເດດຮອບ 9) ---------- */
+function monthKeyOf(dateStr){
+  var p = (dateStr || todayStr()).split('-');
+  return { y: Number(p[0]), m: Number(p[1]) };
+}
+function monthRangeFor(y, m){
+  var mm = String(m); if (mm.length < 2) mm = '0' + mm;
+  var from = y + '-' + mm + '-01';
+  var todayP = todayStr().split('-');
+  var isCurrent = (y === Number(todayP[0]) && m === Number(todayP[1]));
+  var to;
+  if (isCurrent) {
+    to = todayStr();
+  } else {
+    var lastDay = new Date(y, m, 0).getDate();
+    var dd = String(lastDay); if (dd.length < 2) dd = '0' + dd;
+    to = y + '-' + mm + '-' + dd;
+  }
+  return { from: from, to: to };
+}
+function shiftDashMonth(delta){
+  var mk = monthKeyOf(STATE.dashPeriod.from);
+  var total = mk.y * 12 + (mk.m - 1) + delta;
+  var y = Math.floor(total / 12), m = (total % 12) + 1;
+  var todayP = todayStr().split('-');
+  var curY = Number(todayP[0]), curM = Number(todayP[1]);
+  if (y > curY || (y === curY && m > curM)) return; /* ຫ້າມເລື່ອນໄປເດືອນໃນອະນາຄົດ */
+  var range = monthRangeFor(y, m);
+  STATE.dashPeriod = { type: 'month', from: range.from, to: range.to };
+  renderDashboard();
+}
+/* ອັບເດດຮອບ 16: ລູກສອນ ◀/▶ ເລື່ອນໄລຍະເວລາຂອງ Dashboard ໃຊ້ໄດ້ທຸກແບບ (ມື້ນີ້/ອາທິດ/ເດືອນ/ປີ/ກຳນົດເອງ) ບໍ່ແມ່ນສະເພາະເດືອນອີກຕໍ່ໄປ */
+function shiftDashPeriod(delta){
+  var period = STATE.dashPeriod;
+  var type = period.type;
+  var todayP = todayStr();
+  if (type === 'month') { shiftDashMonth(delta); return; }
+  if (type === 'today') {
+    var d = parseDateStr(period.from);
+    var nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
+    var ndStr = fmtDateStr(nd);
+    if (ndStr > todayP) return; /* ຫ້າມເລື່ອນໄປອະນາຄົດ */
+    STATE.dashPeriod = { type: 'today', from: ndStr, to: ndStr };
+    renderDashboard();
+    return;
+  }
+  if (type === 'week') {
+    var pf = parseDateStr(period.from);
+    var nf = new Date(pf.getFullYear(), pf.getMonth(), pf.getDate() + delta * 7);
+    var nfStr = fmtDateStr(nf);
+    if (nfStr > todayP) return;
+    var nt = new Date(nf.getFullYear(), nf.getMonth(), nf.getDate() + 6);
+    var ntStr = fmtDateStr(nt);
+    if (ntStr > todayP) ntStr = todayP;
+    STATE.dashPeriod = { type: 'week', from: nfStr, to: ntStr };
+    renderDashboard();
+    return;
+  }
+  if (type === 'year') {
+    var y = Number(period.from.split('-')[0]) + delta;
+    var curY = Number(todayP.split('-')[0]);
+    if (y > curY) return;
+    var from = y + '-01-01';
+    var to = (y === curY) ? todayP : (y + '-12-31');
+    STATE.dashPeriod = { type: 'year', from: from, to: to };
+    renderDashboard();
+    return;
+  }
+  /* custom: ເລື່ອນທັງຊ່ວງໄປທາງໜ້າ/ຫຼັງ ຕາມຄວາມຍາວຂອງຊ່ວງທີ່ເລືອກໄວ້ ເພື່ອບໍ່ໃຫ້ຄາບກັນ */
+  var len = daysBetweenStr(period.from, period.to) + 1;
+  var pf2 = parseDateStr(period.from), pt2 = parseDateStr(period.to);
+  var nf2 = new Date(pf2.getFullYear(), pf2.getMonth(), pf2.getDate() + delta * len);
+  var nt2 = new Date(pt2.getFullYear(), pt2.getMonth(), pt2.getDate() + delta * len);
+  var nf2Str = fmtDateStr(nf2), nt2Str = fmtDateStr(nt2);
+  if (nf2Str > todayP) return;
+  if (nt2Str > todayP) nt2Str = todayP;
+  STATE.dashPeriod = { type: 'custom', from: nf2Str, to: nt2Str };
+  renderDashboard();
+}
+
+/* ມື້ທີ່ລົງບັນຊີແລ້ວ ແລະ ຍອດສົດ/ໂອນທີ່ລົງໄວ້ ຍັງກົງກັບຍອດຂາຍ+ລາຍຮັບຂອງມື້ນັ້ນ (ຖ້າມີການຂາຍເພີ່ມຫຼັງລົງບັນຊີ ຖືວ່າຍັງບໍ່ໄດ້ລົງ) */
+function closedDaySet(data, branchId){
+  var calc = {};
+  var add = function(d, c, t){ calc[d] = calc[d] || { cash: 0, transfer: 0, exp: 0 }; calc[d].cash += c; calc[d].transfer += t; };
+  (data.sales || []).forEach(function(s){
+    if (s.BranchID !== branchId) return;
+    if (s.PaymentType === 'split') add(s.Date, Number(s.CashAmount) || 0, Number(s.TransferAmount) || 0);
+    else if (s.PaymentType === 'cash') add(s.Date, Number(s.Total) || 0, 0);
+    else if (s.PaymentType === 'transfer') add(s.Date, 0, Number(s.Total) || 0);
+  });
+  (data.incomes || []).forEach(function(e){
+    if (e.BranchID !== branchId) return;
+    if (e.PaymentType === 'cash') add(e.Date, Number(e.Amount) || 0, 0);
+    else if (e.PaymentType === 'transfer') add(e.Date, 0, Number(e.Amount) || 0);
+  });
+  (data.expenses || []).forEach(function(e){
+    if (e.BranchID !== branchId) return;
+    calc[e.Date] = calc[e.Date] || { cash: 0, transfer: 0, exp: 0 };
+    calc[e.Date].exp += Number(e.Amount) || 0;
+  });
+  var out = {};
+  (data.closings || []).forEach(function(c){
+    if (c.BranchID !== branchId) return;
+    var m = calc[c.Date] || { cash: 0, transfer: 0, exp: 0 };
+    if (Math.round(Number(c.Cash) || 0) === Math.round(m.cash) && Math.round(Number(c.Transfer) || 0) === Math.round(m.transfer) && Math.round(Number(c.Expense) || 0) === Math.round(m.exp)) out[c.Date] = true;
+  });
+  return out;
+}
+
+function renderPeriodCards(){
+  if (!STATE.sumPeriod || !STATE.sumPeriod.from) {
+    var r0 = periodRange('today');
+    STATE.sumPeriod = { type: 'today', from: r0.from, to: r0.to };
+  }
+  var period = STATE.sumPeriod;
+  var rangeLabel = (period.from === period.to) ? fmtDateLao(period.from) : (fmtDateLao(period.from) + ' - ' + fmtDateLao(period.to));
+  $('sumPeriodLabel').textContent = '📊 ' + periodTypeLabel(period.type) + ' (' + rangeLabel + ')';
+  var days = Math.max(2, daysBetweenStr(period.from, todayStr()) + 2);
+  runCachedThenRefresh('getRecentData', [days], function(data){
+    var inRange0 = function(dstr){ return dstr >= period.from && dstr <= period.to; };
+    /* ມື້ທີ່ກົດ "ລົງບັນຊີ" ແລ້ວ (ແລະຍອດຍັງກົງກັນ) ບໍ່ນັບໃນກາດສະຫຼຸບ — ສະແດງແຕ່ມື້ທີ່ຍັງບໍ່ໄດ້ລົງບັນຊີ */
+    var closedDays = closedDaySet(data, STATE.currentBranch);
+    var hiddenDays = Object.keys(closedDays).filter(inRange0);
+    var inRange = function(dstr){ return inRange0(dstr) && !closedDays[dstr]; };
+    var sales = (data.sales || []).filter(function(s){ return s.BranchID === STATE.currentBranch && inRange(s.Date); });
+    var expenses = (data.expenses || []).filter(function(e){ return e.BranchID === STATE.currentBranch && inRange(e.Date); });
+    var incomes = (data.incomes || []).filter(function(e){ return e.BranchID === STATE.currentBranch && inRange(e.Date); });
+    var note = $('sumClosedNote');
+    note.style.display = hiddenDays.length ? '' : 'none';
+    note.textContent = hiddenDays.length ? ('✅ ລົງບັນຊີແລ້ວ ' + hiddenDays.length + ' ມື້ — ບໍ່ນັບໃນກາດຂ້າງເທິງ (ເບິ່ງລາຍລະອຽດໃນຕາຕະລາງລຸ່ມ)') : '';
+    var cash = 0, transfer = 0, expCash = 0, expTransfer = 0;
+    sales.forEach(function(s){
+      if (s.PaymentType === 'split') { cash += Number(s.CashAmount) || 0; transfer += Number(s.TransferAmount) || 0; }
+      else if (s.PaymentType === 'cash') cash += Number(s.Total) || 0;
+      else if (s.PaymentType === 'transfer') transfer += Number(s.Total) || 0;
+    });
+    incomes.forEach(function(e){
+      if (e.PaymentType === 'cash') cash += Number(e.Amount) || 0;
+      else if (e.PaymentType === 'transfer') transfer += Number(e.Amount) || 0;
+    });
+    expenses.forEach(function(e){
+      if (e.PaymentType === 'transfer') expTransfer += Number(e.Amount) || 0;
+      else expCash += Number(e.Amount) || 0;
+    });
+    var remainCash = cash - expCash, remainTransfer = transfer - expTransfer;
+    $('sumCards').innerHTML =
+      '<div class="scard"><div class="label">💵 ຂາຍເງິນສົດ</div><div class="val">' + fmt(cash) + '</div></div>' +
+      '<div class="scard"><div class="label">🏦 ຂາຍເງິນໂອນ</div><div class="val">' + fmt(transfer) + '</div></div>' +
+      '<div class="scard"><div class="label">➖ ລາຍຈ່າຍ</div><div class="val">' + fmt(expCash + expTransfer) + '</div></div>' +
+      '<div class="scard ' + (remainCash < 0 ? 'neg' : 'net') + '"><div class="label">💵 ຍອດເຫຼືອ (ສົດ)</div><div class="val">' + fmt(remainCash) + '</div></div>' +
+      '<div class="scard ' + (remainTransfer < 0 ? 'neg' : 'net') + '"><div class="label">🏦 ຍອດເຫຼືອ (ໂອນ)</div><div class="val">' + fmt(remainTransfer) + '</div></div>';
+  });
+}
+
+var periodModalTarget = 'summary';
+function activePeriod(){ return periodModalTarget === 'dashboard' ? STATE.dashPeriod : STATE.sumPeriod; }
+function openPeriodModal(target){
+  periodModalTarget = target || 'summary';
+  var cur = activePeriod();
+  var radios = document.querySelectorAll('input[name="periodOpt"]');
+  radios.forEach(function(r){ r.checked = (r.value === cur.type); });
+  $('periodFrom').value = cur.from || todayStr();
+  $('periodTo').value = cur.to || todayStr();
+  $('customPeriodFields').style.display = (cur.type === 'custom') ? 'block' : 'none';
+  $('periodModal').classList.add('show');
+}
+$('sumPeriodBtn').addEventListener('click', function(){ openPeriodModal('summary'); });
+$('dashPeriodBtn').addEventListener('click', function(){ openPeriodModal('dashboard'); });
+$('dashPeriodPrevBtn').addEventListener('click', function(){ shiftDashPeriod(-1); });
+$('dashPeriodNextBtn').addEventListener('click', function(){ shiftDashPeriod(1); });
+$('periodCancelBtn').addEventListener('click', function(){ $('periodModal').classList.remove('show'); });
+document.querySelectorAll('input[name="periodOpt"]').forEach(function(r){
+  r.addEventListener('change', function(){
+    $('customPeriodFields').style.display = (this.value === 'custom' && this.checked) ? 'block' : 'none';
+  });
+});
+$('periodApplyBtn').addEventListener('click', function(){
+  var sel = document.querySelector('input[name="periodOpt"]:checked');
+  var type = sel ? sel.value : 'today';
+  var range;
+  if (type === 'custom') {
+    var from = $('periodFrom').value, to = $('periodTo').value;
+    if (!from || !to) { toast('❌ ກະລຸນາເລືອກວັນທີ'); return; }
+    if (from > to) { var tmp = from; from = to; to = tmp; }
+    range = { from: from, to: to };
+  } else {
+    range = periodRange(type);
+  }
+  var newPeriod = { type: type, from: range.from, to: range.to };
+  if (periodModalTarget === 'dashboard') { STATE.dashPeriod = newPeriod; } else { STATE.sumPeriod = newPeriod; }
+  $('periodModal').classList.remove('show');
+  if (periodModalTarget === 'dashboard') { renderDashboard(); } else { renderPeriodCards(); }
+});
+
+/** ລາຍຈ່າຍທີ່ບັນທຶກແລ້ວຂອງວັນທີທີ່ເລືອກ (ສະແດງຢູ່ກ່ອງ "ປິດບັນຊີປະຈຳວັນ" ເພື່ອໃຫ້ເຫັນທຸກລາຍການກ່ອນກົດລົງບັນຊີ, ລຶບໄດ້ຖ້າພິມຜິດ) */
+function renderCloseExpList(dayExpenses){
+  var box = $('closeExpList');
+  if (!dayExpenses || !dayExpenses.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="hint" style="margin:10px 0 6px">ລາຍຈ່າຍທີ່ບັນທຶກແລ້ວມື້ນີ້ (' + dayExpenses.length + ' ລາຍການ):</div>';
+  dayExpenses.forEach(function(e){
+    var line = document.createElement('div');
+    line.className = 'held-line';
+    line.innerHTML = '<div class="nm">' + escapeHtml((e.Category ? e.Category + ' · ' : '') + (e.Item || 'ລາຍຈ່າຍ')) + '<div class="meta">' + (e.PaymentType === 'transfer' ? '🏦 ເງິນໂອນ' : '💵 ເງິນສົດ') + '</div></div>' +
+      '<div class="tot" style="color:var(--out)">' + fmt(e.Amount) + '</div>';
+    var delBtn = document.createElement('button');
+    delBtn.className = 'icon-btn'; delBtn.textContent = '🗑️';
+    delBtn.addEventListener('click', function(){
+      confirmModal('ລຶບລາຍຈ່າຍນີ້?', { danger: true, okLabel: 'ລຶບ' }).then(function(ok){
+        if (!ok) return;
+        run('deleteExpense', [e.ID], function(){ invalidateDataCache(); toast('✅ ລຶບແລ້ວ'); renderSummary(); renderExpenses(); });
+      });
+    });
+    line.appendChild(delBtn);
+    box.appendChild(line);
+  });
+}
+
+function renderSummary(){
+  $('sumBranchChip').textContent = branchName(STATE.currentBranch);
+  renderPeriodCards();
+  if (!$('sumDate').value) $('sumDate').value = todayStr();
+  var dayKey = $('sumDate').value;
+  var parts = dayKey.split('-');
+  var year = Number(parts[0]), month = Number(parts[1]);
+  $('sumDayLabel').textContent = '📅 ສະຫຼຸບວັນທີ ' + fmtDateLao(dayKey);
+  $('sumMonthLabel').textContent = '📊 ປະຫວັດແຕ່ລະມື້ — ເດືອນ ' + (LAO_MONTH_NAMES[month - 1] || month) + ' ' + year + ' (ກົດເລືອກວັນທີອື່ນຢູ່ເທິງເພື່ອເບິ່ງສະຫຼຸບມື້ນັ້ນ)';
+  runCachedThenRefresh('getMonthData', [year, month], function(data){
+    var sales = data.sales.filter(function(s){ return s.BranchID === STATE.currentBranch; });
+    var expenses = data.expenses.filter(function(e){ return e.BranchID === STATE.currentBranch; });
+    var incomes = (data.incomes || []).filter(function(e){ return e.BranchID === STATE.currentBranch; });
+    var closings = (data.closings || []).filter(function(c){ return c.BranchID === STATE.currentBranch; });
+    var closingByDate = {};
+    closings.forEach(function(c){ closingByDate[c.Date] = c; });
+
+    var map = {};
+    function day(d){ if (!map[d]) map[d] = { cash: 0, transfer: 0, exp: 0 }; return map[d]; }
+    sales.forEach(function(s){
+      var m = day(s.Date);
+      if (s.PaymentType === 'split') { m.cash += Number(s.CashAmount) || 0; m.transfer += Number(s.TransferAmount) || 0; }
+      else m[s.PaymentType] += Number(s.Total) || 0;
+    });
+    incomes.forEach(function(e){ var m = day(e.Date); m[e.PaymentType] += Number(e.Amount) || 0; });
+    expenses.forEach(function(e){ var m = day(e.Date); m.exp += Number(e.Amount) || 0; });
+
+    /* ---- ຂໍ້ມູນສະເພາະວັນທີທີ່ເລືອກ (ສຳລັບກາດ + ຕາຕະລາງແຍກໝວດ) ---- */
+    var daySales = sales.filter(function(s){ return s.Date === dayKey; });
+    var dayExpenses = expenses.filter(function(e){ return e.Date === dayKey; });
+    var dayIncomes = incomes.filter(function(e){ return e.Date === dayKey; });
+
+    var catById = {};
+    STATE.products.forEach(function(p){ catById[p.ID] = p.Category || 'ອື່ນໆ'; });
+    var daySaleIds = {};
+    daySales.forEach(function(s){ daySaleIds[s.ID] = true; });
+    var incomeCat = {};
+    data.items.filter(function(it){ return daySaleIds[it.SaleID]; }).forEach(function(it){
+      var cat = catById[it.ProductID] || 'ອື່ນໆ';
+      incomeCat[cat] = (incomeCat[cat] || 0) + (Number(it.LineTotal) || 0);
+    });
+    dayIncomes.forEach(function(e){
+      var cat = e.Category || 'ອື່ນໆ';
+      incomeCat[cat] = (incomeCat[cat] || 0) + (Number(e.Amount) || 0);
+    });
+    var expenseCat = {};
+    dayExpenses.forEach(function(e){
+      var cat = e.Category || 'ອື່ນໆ';
+      expenseCat[cat] = (expenseCat[cat] || 0) + (Number(e.Amount) || 0);
+    });
+    function renderCatTable(bodyId, obj){
+      var b = $(bodyId);
+      b.innerHTML = '';
+      var ks = Object.keys(obj).sort(function(a, c){ return obj[c] - obj[a]; });
+      if (!ks.length) { b.innerHTML = '<tr><td colspan="2" style="color:var(--muted);text-align:center">ບໍ່ມີຂໍ້ມູນ</td></tr>'; return; }
+      ks.forEach(function(k){
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + escapeHtml(k) + '</td><td class="num">' + fmt(obj[k]) + '</td>';
+        b.appendChild(tr);
+      });
+    }
+    renderCatTable('sumIncomeCatBody', incomeCat);
+    renderCatTable('sumExpenseCatBody', expenseCat);
+    renderCloseExpList(dayExpenses);
+
+    var employeeSales = {};
+    daySales.forEach(function(s){
+      var nm = employeeName(s.EmployeeID) || 'ບໍ່ລະບຸ';
+      employeeSales[nm] = (employeeSales[nm] || 0) + (Number(s.Total) || 0);
+    });
+    renderCatTable('sumEmployeeBody', employeeSales);
+
+    var keys = Object.keys(map).sort();
+    var body = $('sumBody');
+    body.innerHTML = '';
+    keys.slice().reverse().forEach(function(k){
+      var m = map[k];
+      var net = m.cash + m.transfer - m.exp;
+      var tr = document.createElement('tr');
+      if (k === dayKey) tr.className = 'sel';
+      var isClosed = !!closingByDate[k];
+      var statusCell = isClosed
+        ? '<td style="color:var(--in);font-weight:600;white-space:nowrap">✅ ລົງບັນຊີແລ້ວ</td>'
+        : '<td style="color:var(--out);font-weight:600;white-space:nowrap">⏳ ຍັງບໍ່ໄດ້ລົງບັນຊີ</td>';
+      tr.innerHTML = '<td>' + k + '</td>' + statusCell + '<td class="num">' + fmt(m.cash) + '</td><td class="num">' + fmt(m.transfer) + '</td><td class="num">' + fmt(m.exp) + '</td><td class="num" style="color:' + (net < 0 ? 'var(--out)' : 'var(--in)') + '">' + fmt(net) + '</td>';
+      body.appendChild(tr);
+    });
+    $('sumEmpty').style.display = keys.length ? 'none' : 'block';
+
+    var dm = map[dayKey] || { cash: 0, transfer: 0, exp: 0 };
+    /* ຮັບເງິນ = ຄຳນວນຈາກຍອດຂາຍ/ລາຍຮັບອັດຕະໂນມັດ (ບໍ່ຕ້ອງພິມ) — ລົງບັນຊີດ້ວຍຕົວເລກນີ້ສະເໝີ */
+    STATE.closeDayCalc = { cash: dm.cash, transfer: dm.transfer, exp: dm.exp };
+    $('closeIncomeInfo').innerHTML = '<div class="ci"><div class="k">💵 ຮັບເງິນສົດ</div><div class="v">' + fmt(dm.cash) + ' ກີບ</div></div>' +
+      '<div class="ci"><div class="k">🏦 ຮັບເງິນໂອນ</div><div class="v">' + fmt(dm.transfer) + ' ກີບ</div></div>' +
+      '<div class="hint">ຄຳນວນອັດຕະໂນມັດຈາກຍອດຂາຍ ແລະ ລາຍຮັບຂອງມື້ນີ້</div>';
+
+    var dayClosing = closingByDate[dayKey];
+    var closeFormArea = $('closeFormArea');
+    $('closeSection').style.display = '';
+    var closeClosedSummary = $('closeClosedSummary');
+    if (dayClosing) {
+      var closedMismatch = (Math.round(Number(dayClosing.Cash)) !== Math.round(dm.cash)) || (Math.round(Number(dayClosing.Transfer)) !== Math.round(dm.transfer)) || (Math.round(Number(dayClosing.Expense) || 0) !== Math.round(dm.exp));
+      if (closedMismatch) {
+        /* ມີຂໍ້ມູນໃໝ່ (ຂາຍ/ຍົກເລີກ) ເກີດຂຶ້ນຫຼັງປິດບັນຊີ — ສະແດງຟອມຄືນເພື່ອໃຫ້ກວດ ແລະລົງບັນຊີຄືນ */
+        $('closeCash').value = fmt(dm.cash);
+        $('closeTransfer').value = fmt(dm.transfer);
+        $('closeStatus').innerHTML = '⚠️ ຍອດທີ່ປິດບັນຊີໄວ້ (ຂ້າງເທິງ) ບໍ່ຕົງກັບຍອດຂາຍລ່າສຸດທີ່ລະບົບຄຳນວນໄດ້ຕອນນີ້ (ເງິນສົດ ' + fmt(dm.cash) + ' / ເງິນໂອນ ' + fmt(dm.transfer) + ') — ອາດແມ່ນຍ້ອນຍົກເລີກ/ແກ້ໄຂບິນພາຍຫຼັງປິດບັນຊີແລ້ວ. ກວດຍອດຄືນ ແລ້ວກົດ "ລົງບັນຊີ" ເພື່ອອັບເດດ';
+        closeFormArea.style.display = '';
+        closeClosedSummary.style.display = 'none';
+        closeClosedSummary.innerHTML = '';
+      } else {
+        /* ລົງບັນຊີແລ້ວ ແລະຂໍ້ມູນຍັງກົງກັນ — ເຊື່ອງກ່ອງປິດບັນຊີທັງໝົດ ຈົນກວ່າຈະມີການຂາຍ/ແກ້ໄຂໃໝ່ເກີດຂຶ້ນ */
+        $('closeSection').style.display = 'none';
+        closeFormArea.style.display = 'none';
+        closeClosedSummary.style.display = 'none';
+        closeClosedSummary.innerHTML = '';
+      }
+    } else {
+      $('closeCash').value = fmt(dm.cash);
+      $('closeTransfer').value = fmt(dm.transfer);
+      $('closeStatus').textContent = 'ຍັງບໍ່ໄດ້ປິດບັນຊີມື້ນີ້';
+      closeFormArea.style.display = '';
+      closeClosedSummary.style.display = 'none';
+      closeClosedSummary.innerHTML = '';
+    }
+
+    renderSummaryChart(keys, map);
+  });
+}
+
+function renderSummaryChart(keys, map){
+  var box = $('sumChart');
+  if (!keys.length) { box.innerHTML = ''; return; }
+  var nets = keys.map(function(k){ var m = map[k]; return m.cash + m.transfer - m.exp; });
+  var maxAbs = 1;
+  nets.forEach(function(n){ if (Math.abs(n) > maxAbs) maxAbs = Math.abs(n); });
+  var barW = 20, gap = 7, H = 120, mid = 60, maxH = 50;
+  var w = keys.length * (barW + gap) + gap;
+  var svg = '<svg viewBox="0 0 ' + w + ' ' + (H + 18) + '" width="' + w + '" height="' + (H + 18) + '" style="display:block;max-width:100%">';
+  svg += '<line x1="0" y1="' + mid + '" x2="' + w + '" y2="' + mid + '" stroke="var(--line)" stroke-width="1"></line>';
+  keys.forEach(function(k, i){
+    var net = nets[i];
+    var h = Math.round(Math.abs(net) / maxAbs * maxH); if (h < 1) h = 1;
+    var x = gap + i * (barW + gap);
+    var y = net >= 0 ? (mid - h) : mid;
+    var color = net >= 0 ? 'var(--in)' : 'var(--out)';
+    var day = k.split('-')[2];
+    svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="3" fill="' + color + '"><title>' + k + ': ' + fmt(net) + ' ກີບ</title></rect>';
+    svg += '<text x="' + (x + barW / 2) + '" y="' + (H + 12) + '" font-size="9" text-anchor="middle" fill="var(--muted)">' + day + '</text>';
+  });
+  svg += '</svg>';
+  box.innerHTML = '<div class="hint">↔️ ເລື່ອນເບິ່ງໄດ້ · ສີຂຽວ=ກຳໄລ ສີແດງ=ຂາດທຶນ</div><div class="tbl-scroll">' + svg + '</div>';
+}
+
+/* ---------- dashboard tab (ສະຫຼຸບຕາມການລົງບັນຊີ) ---------- */
+function fmtShort(n){
+  n = Number(n) || 0;
+  var neg = n < 0; if (neg) n = -n;
+  var out;
+  if (n >= 1000000) { out = (Math.round(n / 100000) / 10) + 'M'; }
+  else if (n >= 1000) { out = (Math.round(n / 100) / 10) + 'k'; }
+  else { out = String(Math.round(n)); }
+  return (neg ? '-' : '') + out;
+}
+function previousPeriodRange(from, to){
+  var len = daysBetweenStr(from, to) + 1;
+  var prevTo = shiftDateStr(from, -1);
+  var prevFrom = shiftDateStr(prevTo, -(len - 1));
+  return { from: prevFrom, to: prevTo };
+}
+function pctDelta(cur, prev){
+  if (!prev) return null;
+  return ((cur - prev) / Math.abs(prev)) * 100;
+}
+function gaugeSvg(value, ratio, color, label, delta, higherIsBetter){
+  ratio = Math.max(0, Math.min(1, ratio));
+  var r = 34, cx = 40, cy = 40, startA = 135, sweep = 270;
+  var endA = startA + sweep * ratio;
+  function pt(a){ var rad = (a - 90) * Math.PI / 180; return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)]; }
+  function arcPath(a0, a1){
+    if (a1 <= a0) return '';
+    var p0 = pt(a0), p1 = pt(a1);
+    var large = (a1 - a0) > 180 ? 1 : 0;
+    return 'M' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) + ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1);
+  }
+  var track = arcPath(startA, startA + sweep);
+  var fillArc = arcPath(startA, endA);
+  var dot = pt(endA);
+  var deltaHtml = '';
+  if (delta !== null && isFinite(delta)) {
+    var good = higherIsBetter ? (delta >= 0) : (delta <= 0);
+    var cls = Math.abs(delta) < 0.5 ? 'flat' : (good ? 'up' : 'down');
+    var sign = delta > 0 ? '+' : '';
+    deltaHtml = '<div class="gdelta ' + cls + '">' + sign + delta.toFixed(1) + '%</div>';
+  }
+  return '<div class="gauge">' +
+    '<svg viewBox="0 0 80 80" width="78" height="78">' +
+    '<path d="' + track + '" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round"></path>' +
+    '<path d="' + fillArc + '" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round"></path>' +
+    '<circle cx="' + dot[0].toFixed(1) + '" cy="' + dot[1].toFixed(1) + '" r="4.5" fill="' + color + '"></circle>' +
+    '<text x="40" y="44" text-anchor="middle" class="gval">' + escapeHtml(fmtShort(value)) + '</text>' +
+    '</svg>' +
+    '<div class="glabel">' + escapeHtml(label) + '</div>' +
+    deltaHtml +
+    '</div>';
+}
+function ledgerTotals(data, from, to){
+  var inRange = function(dstr){ return dstr >= from && dstr <= to; };
+  var sales = (data.sales || []).filter(function(s){ return s.BranchID === STATE.currentBranch && inRange(s.Date); });
+  var incomes = (data.incomes || []).filter(function(e){ return e.BranchID === STATE.currentBranch && inRange(e.Date); });
+  var expenses = (data.expenses || []).filter(function(e){ return e.BranchID === STATE.currentBranch && inRange(e.Date); });
+  var closings = (data.closings || []).filter(function(c){ return c.BranchID === STATE.currentBranch && inRange(c.Date); });
+  var income = 0, expense = 0, personalYai = 0, personalSing = 0, payoutYai = 0, payoutSing = 0;
+  var sharedExpenses = [];
+  sales.forEach(function(s){ income += Number(s.Total) || 0; });
+  incomes.forEach(function(e){ income += Number(e.Amount) || 0; });
+  /* ຮອບ 23: ແຍກລາຍຈ່າຍສ່ວນຕົວ Yai/Sing ອອກຈາກລາຍຈ່າຍລວມ (expense/expenses = ສະເພາະລາຍຈ່າຍລວມທີ່ຫານ 2) */
+  expenses.forEach(function(e){
+    var amt = Number(e.Amount) || 0, po = payoutOwner_(e), o = expenseOwner_(e);
+    if (po === 'yai') payoutYai += amt;
+    else if (po === 'sing') payoutSing += amt;
+    else if (o === 'yai') personalYai += amt;
+    else if (o === 'sing') personalSing += amt;
+    else { expense += amt; sharedExpenses.push(e); }
+  });
+  var count = sales.length + incomes.length + expenses.length;
+  return { income: income, expense: expense, personalYai: personalYai, personalSing: personalSing, payoutYai: payoutYai, payoutSing: payoutSing, net: income - expense - personalYai - personalSing, count: count, sales: sales, incomes: incomes, expenses: sharedExpenses, closings: closings };
+}
+/** ແບ່ງລາຍຈ່າຍທັງໝົດ (ໃນໄລຍະເວລາທີ່ເລືອກ) ອອກ 2 ສ່ວນເທົ່າກັນ ແລ້ວເອົາຍອດຂາຍທີ່ແຍກຕາມ "ໝວດສິນຄ້າ" Yai/Sing (ອັດຕະໂນມັດ, ບໍ່ຕ້ອງພິມ — ອັບເດດຮອບ 15) ມາລົບອອກ ເພື່ອເບິ່ງວ່າແຕ່ລະຄົນຍັງເຫຼືອ/ຂາດຈັກເທົ່າ — ແລະ ສະຫຼຸບລວມ Yai+Sing ພ້ອມແຍກສົດ/ໂອນ. ສົດ/ໂອນ ແຍກຕາມສັດສ່ວນ PaymentType/CashAmount/TransferAmount ຂອງແຕ່ລະບິນ. ຍັງນັບລາຍຮັບທີ່ບັນທຶກເອງ (ຊີດ Incomes) ທີ່ຕັ້ງໝວດ "Yai"/"Sing" ນຳ (ຖ້າມີ) */
+function partnerShares_(cur, catById, itemsBySale){
+  var totalExpense = cur.expense;
+  var halfExpense = totalExpense / 2;
+  var yaiCash = 0, yaiTransfer = 0, singCash = 0, singTransfer = 0;
+  cur.sales.forEach(function(s){
+    var total = Number(s.Total) || 0;
+    if (total <= 0) return;
+    var cashAmt, transferAmt;
+    if (s.PaymentType === 'split') {
+      cashAmt = Number(s.CashAmount) || 0;
+      transferAmt = Number(s.TransferAmount) || 0;
+    } else if (s.PaymentType === 'transfer') {
+      cashAmt = 0; transferAmt = total;
+    } else {
+      cashAmt = total; transferAmt = 0;
+    }
+    var cashRatio = cashAmt / total;
+    var transferRatio = transferAmt / total;
+    (itemsBySale[s.ID] || []).forEach(function(it){
+      var cat = String(catById[it.ProductID] || '').trim().toLowerCase();
+      var line = Number(it.LineTotal) || 0;
+      if (cat === 'yai') {
+        yaiCash += line * cashRatio;
+        yaiTransfer += line * transferRatio;
+      } else if (cat === 'sing') {
+        singCash += line * cashRatio;
+        singTransfer += line * transferRatio;
+      }
+    });
+  });
+  (cur.incomes || []).forEach(function(e){
+    var cat = String(e.Category || '').trim().toLowerCase();
+    var amt = Number(e.Amount) || 0;
+    if (!amt || (cat !== 'yai' && cat !== 'sing')) return;
+    var isTransfer = e.PaymentType === 'transfer';
+    if (cat === 'yai') { if (isTransfer) yaiTransfer += amt; else yaiCash += amt; }
+    else { if (isTransfer) singTransfer += amt; else singCash += amt; }
+  });
+  var yaiIncome = yaiCash + yaiTransfer;
+  var singIncome = singCash + singTransfer;
+  var yaiPersonal = cur.personalYai || 0, singPersonal = cur.personalSing || 0;
+  var yaiNet = yaiIncome - halfExpense - yaiPersonal;
+  var singNet = singIncome - halfExpense - singPersonal;
+  return { totalExpense: totalExpense, halfExpense: halfExpense, yaiCash: yaiCash, yaiTransfer: yaiTransfer, singCash: singCash, singTransfer: singTransfer,
+    yaiIncome: yaiIncome, singIncome: singIncome, yaiPersonal: yaiPersonal, singPersonal: singPersonal, yaiNet: yaiNet, singNet: singNet,
+    yaiPaid: cur.payoutYai || 0, singPaid: cur.payoutSing || 0 };
+}
+function renderDashSplitCard(cur, catById, itemsBySale){
+  var box = $('dashSplitCard');
+  if (!box) return;
+  var r = partnerShares_(cur, catById, itemsBySale);
+  var totalExpense = r.totalExpense, halfExpense = r.halfExpense;
+  var yaiCash = r.yaiCash, yaiTransfer = r.yaiTransfer, singCash = r.singCash, singTransfer = r.singTransfer;
+  var yaiIncome = r.yaiIncome, singIncome = r.singIncome, yaiPersonal = r.yaiPersonal, singPersonal = r.singPersonal;
+  var yaiNet = r.yaiNet, singNet = r.singNet;
+  var totalCash = yaiCash + singCash;
+  var totalTransfer = yaiTransfer + singTransfer;
+  var combinedNet = yaiNet + singNet;
+  box.innerHTML =
+    '<div class="scard" style="margin-bottom:8px"><div class="label">💸 ລາຍຈ່າຍລວມ ÷ 2 (ຕໍ່ຄົນ) — ບໍ່ນັບລາຍຈ່າຍສ່ວນຕົວ</div><div class="val">' + fmt(totalExpense) + ' ÷ 2 = ' + fmt(halfExpense) + ' ກີບ</div></div>' +
+    '<div class="gauge-row" style="grid-template-columns:repeat(2,1fr)">' +
+      '<div class="scard ' + (yaiNet < 0 ? 'neg' : 'net') + '"><div class="label">👤 Yai — ສົດ ' + fmt(yaiCash) + ' + ໂອນ ' + fmt(yaiTransfer) + ' = ' + fmt(yaiIncome) + ' − ລາຍຈ່າຍ÷2' + (yaiPersonal ? ' − ສ່ວນຕົວ ' + fmt(yaiPersonal) : '') + '</div><div class="val">' + fmt(yaiNet) + ' ກີບ</div></div>' +
+      '<div class="scard ' + (singNet < 0 ? 'neg' : 'net') + '"><div class="label">👤 Sing — ສົດ ' + fmt(singCash) + ' + ໂອນ ' + fmt(singTransfer) + ' = ' + fmt(singIncome) + ' − ລາຍຈ່າຍ÷2' + (singPersonal ? ' − ສ່ວນຕົວ ' + fmt(singPersonal) : '') + '</div><div class="val">' + fmt(singNet) + ' ກີບ</div></div>' +
+    '</div>' +
+    '<div class="scard ' + (combinedNet < 0 ? 'neg' : 'net') + '" style="margin-top:8px"><div class="label">🤝 Yai + Sing — ສົດ ' + fmt(totalCash) + ' + ໂອນ ' + fmt(totalTransfer) + '</div><div class="val">' + fmt(yaiNet) + ' + ' + fmt(singNet) + ' = ' + fmt(combinedNet) + ' ກີບ</div></div>' +
+    payoutCardsHtml_(r, '🤝 ຈ່າຍສ່ວນແບ່ງ (ໄລຍະນີ້)');
+}
+function payoutCardsHtml_(r, title){
+  var yaiLeft = r.yaiNet - r.yaiPaid, singLeft = r.singNet - r.singPaid;
+  return (title ? '<div style="font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 8px">' + escapeHtml(title) + '</div>' : '') +
+    '<div class="gauge-row" style="grid-template-columns:repeat(2,1fr)">' +
+      '<div class="scard ' + (yaiLeft < 0 ? 'neg' : 'net') + '"><div class="label">👤 Yai — ສ່ວນແບ່ງ ' + fmt(r.yaiNet) + ' − ຈ່າຍແລ້ວ ' + fmt(r.yaiPaid) + '</div><div class="val">ຄ້າງ ' + fmt(yaiLeft) + ' ກີບ</div></div>' +
+      '<div class="scard ' + (singLeft < 0 ? 'neg' : 'net') + '"><div class="label">👤 Sing — ສ່ວນແບ່ງ ' + fmt(r.singNet) + ' − ຈ່າຍແລ້ວ ' + fmt(r.singPaid) + '</div><div class="val">ຄ້າງ ' + fmt(singLeft) + ' ກີບ</div></div>' +
+    '</div>';
+}
+/** ສ່ວນແບ່ງສະສົມທັງໝົດ (ທຸກມື້ທີ່ມີຂໍ້ມູນ) ຂອງສາຂາທີ່ເລືອກ ສະແດງໃນໜ້າ ລົງບັນຊີ */
+function renderPayoutBalance(){
+  var box = $('poBalance');
+  if (!box || !STATE.currentBranch) return;
+  runCachedThenRefresh('getRecentData', [3650], function(data){
+    var cur = ledgerTotals(data, '0000-00-00', '9999-99-99');
+    var catById = {};
+    STATE.products.forEach(function(p){ catById[p.ID] = p.Category || 'ອື່ນໆ'; });
+    var itemsBySale = {};
+    (data.items || []).forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
+    box.innerHTML = payoutCardsHtml_(partnerShares_(cur, catById, itemsBySale), '');
+  });
+}
+/** ຮອບ 24: ເງິນສົດໃນມືຫຼັງຝາກທະນາຄານ — ຮັບສົດ − ຈ່າຍສົດ (ລວມລາຍຈ່າຍສ່ວນຕົວ) − ຍອດຝາກທະນາຄານໃນໄລຍະ/ສາຂາທີ່ເລືອກ
+    (ກ່ອນນີ້ Dashboard ບໍ່ໄດ້ລົບເງິນທີ່ຝາກທະນາຄານ ຈຶ່ງເຫັນເງິນສົດຫຼາຍກວ່າຄວາມຈິງ) */
+function renderDashCashCard(data, from, to){
+  var box = $('dashCashCard');
+  if (!box) return;
+  var inR = function(d){ return d >= from && d <= to; };
+  var br = STATE.currentBranch;
+  var cashIn = 0, trIn = 0, cashOut = 0, trOut = 0, dep = 0;
+  (data.sales || []).forEach(function(s){
+    if (s.BranchID !== br || !inR(s.Date)) return;
+    if (s.PaymentType === 'split') { cashIn += Number(s.CashAmount) || 0; trIn += Number(s.TransferAmount) || 0; }
+    else if (s.PaymentType === 'transfer') trIn += Number(s.Total) || 0;
+    else cashIn += Number(s.Total) || 0;
+  });
+  (data.incomes || []).forEach(function(e){
+    if (e.BranchID !== br || !inR(e.Date)) return;
+    if (e.PaymentType === 'transfer') trIn += Number(e.Amount) || 0; else cashIn += Number(e.Amount) || 0;
+  });
+  (data.expenses || []).forEach(function(e){
+    if (e.BranchID !== br || !inR(e.Date)) return;
+    if (e.PaymentType === 'transfer') trOut += Number(e.Amount) || 0; else cashOut += Number(e.Amount) || 0;
+  });
+  (STATE.bankDeposits || []).forEach(function(d){
+    if (d.BranchID === br && inR(d.Date)) dep += Number(d.Amount) || 0;
+  });
+  var cashLeft = cashIn - cashOut - dep;
+  var bankBal = trIn - trOut + dep;
+  box.innerHTML =
+    '<div class="gauge-row" style="grid-template-columns:repeat(2,1fr)">' +
+      '<div class="scard ' + (cashLeft < 0 ? 'neg' : 'net') + '"><div class="label">💵 ເງິນສົດໃນມື — ຮັບ ' + fmt(cashIn) + ' − ຈ່າຍ ' + fmt(cashOut) + ' − ຝາກທະນາຄານ ' + fmt(dep) + '</div><div class="val">' + fmt(cashLeft) + ' ກີບ</div></div>' +
+      '<div class="scard"><div class="label">🏧 ຝາກເຂົ້າທະນາຄານ (ໄລຍະນີ້)</div><div class="val">' + fmt(dep) + ' ກີບ</div></div>' +
+    '</div>' +
+    /* ຮອບ 25: ກາດເງິນໃນບັນຊີທະນາຄານ = ເງິນໂອນເຂົ້າ − ເງິນໂອນອອກ + ເງິນສົດທີ່ຝາກ (ຂອງໄລຍະທີ່ເລືອກ) */
+    '<div class="scard ' + (bankBal < 0 ? 'neg' : 'net') + '" style="margin-top:8px"><div class="label">🏦 ເງິນໃນບັນຊີທະນາຄານ (ໄລຍະນີ້) — ໂອນເຂົ້າ ' + fmt(trIn) + ' − ໂອນອອກ ' + fmt(trOut) + ' + ຝາກສົດ ' + fmt(dep) + '</div><div class="val">' + fmt(bankBal) + ' ກີບ</div></div>';
+}
+function renderDashboard(){
+  $('dashBranchChip').textContent = branchName(STATE.currentBranch);
+  if (!STATE.dashPeriod || !STATE.dashPeriod.from) {
+    var r0 = periodRange('today');
+    STATE.dashPeriod = { type: 'today', from: r0.from, to: r0.to };
+  }
+  var period = STATE.dashPeriod;
+  var rangeLabel = (period.from === period.to) ? fmtDateLao(period.from) : (fmtDateLao(period.from) + ' - ' + fmtDateLao(period.to));
+  var periodTitle = periodTypeLabel(period.type);
+  var isMonthPeriod = period.type === 'month';
+  if (isMonthPeriod) {
+    var mk0 = monthKeyOf(period.from);
+    periodTitle = 'ເດືອນ' + (LAO_MONTH_NAMES[mk0.m - 1] || mk0.m) + ' ' + mk0.y;
+  }
+  $('dashPeriodLabel').textContent = '📈 ' + periodTitle + ' (' + rangeLabel + ')';
+  /* ອັບເດດຮອບ 16: ລູກສອນ ◀/▶ ສະແດງໃຫ້ທຸກແບບໄລຍະເວລາ (ບໍ່ສະເພາະເດືອນ) */
+  $('dashPeriodPrevBtn').title = { today: 'ມື້ກ່ອນ', week: 'ອາທິດກ່ອນ', month: 'ເດືອນກ່ອນ', year: 'ປີກ່ອນ', custom: 'ຊ່ວງກ່ອນໜ້າ' }[period.type] || 'ກ່ອນໜ້າ';
+  $('dashPeriodNextBtn').title = { today: 'ມື້ຕໍ່ໄປ', week: 'ອາທິດຕໍ່ໄປ', month: 'ເດືອນຕໍ່ໄປ', year: 'ປີຕໍ່ໄປ', custom: 'ຊ່ວງຕໍ່ໄປ' }[period.type] || 'ຕໍ່ໄປ';
+  $('dashPeriodPrevBtn').style.display = 'inline-block';
+  $('dashPeriodNextBtn').style.display = 'inline-block';
+  if (isMonthPeriod) {
+    var mk1 = monthKeyOf(period.from);
+    var todayP1 = todayStr().split('-');
+    var isCurMonth = (mk1.y === Number(todayP1[0]) && mk1.m === Number(todayP1[1]));
+    $('dashPeriodNextBtn').disabled = isCurMonth;
+  } else {
+    $('dashPeriodNextBtn').disabled = (period.to === todayStr());
+  }
+  var prev = previousPeriodRange(period.from, period.to);
+  var earliest = prev.from < period.from ? prev.from : period.from;
+  var days = Math.max(2, daysBetweenStr(earliest, todayStr()) + 2);
+  runCachedThenRefresh('getRecentData', [days], function(data){
+    var cur = ledgerTotals(data, period.from, period.to);
+    var prevT = ledgerTotals(data, prev.from, prev.to);
+    var maxVal = Math.max(cur.income, cur.expense, 1);
+    $('dashGauges').innerHTML =
+      gaugeSvg(cur.count, cur.count / Math.max(cur.count, prevT.count, 1), 'var(--in2)', 'ຈຳນວນລາຍການ', pctDelta(cur.count, prevT.count), true) +
+      gaugeSvg(cur.income, cur.income / maxVal, 'var(--in)', 'ລາຍຮັບລວມ', pctDelta(cur.income, prevT.income), true) +
+      gaugeSvg(cur.expense, cur.expense / maxVal, 'var(--out)', 'ລາຍຈ່າຍລວມ', pctDelta(cur.expense, prevT.expense), false);
+    $('dashNetCard').className = 'scard ' + (cur.net < 0 ? 'neg' : 'net');
+    $('dashNetCard').innerHTML = '<div class="label">⚖️ ກຳໄລ/ຂາດທຶນສຸດທິ (ລາຍຮັບ - ລາຍຈ່າຍ)</div><div class="val">' + fmt(cur.net) + ' ກີບ</div>';
+
+    var catById = {};
+    var imgById = {};
+    STATE.products.forEach(function(p){ catById[p.ID] = p.Category || 'ອື່ນໆ'; imgById[p.ID] = p.Image || ''; });
+    var itemsBySale = {};
+    (data.items || []).forEach(function(it){ (itemsBySale[it.SaleID] = itemsBySale[it.SaleID] || []).push(it); });
+
+    renderDashSplitCard(cur, catById, itemsBySale);
+    renderDashCashCard(data, period.from, period.to);
+
+    var map = {};
+    function day(d){ if (!map[d]) map[d] = { income: 0, expense: 0 }; return map[d]; }
+    cur.sales.forEach(function(s){ day(s.Date).income += Number(s.Total) || 0; });
+    cur.incomes.forEach(function(e){ day(e.Date).income += Number(e.Amount) || 0; });
+    cur.expenses.forEach(function(e){ day(e.Date).expense += Number(e.Amount) || 0; });
+    renderDashboardChart(map);
+
+    var incomeCat = {}, expenseCat = {};
+    cur.sales.forEach(function(s){
+      (itemsBySale[s.ID] || []).forEach(function(it){
+        var cat = catById[it.ProductID] || 'ອື່ນໆ';
+        incomeCat[cat] = (incomeCat[cat] || 0) + (Number(it.LineTotal) || 0);
+      });
+    });
+    cur.incomes.forEach(function(e){
+      var cat = e.Category || 'ອື່ນໆ';
+      incomeCat[cat] = (incomeCat[cat] || 0) + (Number(e.Amount) || 0);
+    });
+    cur.expenses.forEach(function(e){
+      var cat = e.Category || 'ອື່ນໆ';
+      expenseCat[cat] = (expenseCat[cat] || 0) + (Number(e.Amount) || 0);
+    });
+    renderCategoryDonut(incomeCat);
+    var cats = Object.keys(incomeCat).concat(Object.keys(expenseCat)).filter(function(k, i, arr){ return arr.indexOf(k) === i; });
+    cats.sort(function(a, b){ return (incomeCat[b] || 0) + (expenseCat[b] || 0) - ((incomeCat[a] || 0) + (expenseCat[a] || 0)); });
+    var body = $('dashCatBody');
+    body.innerHTML = '';
+    cats.forEach(function(k){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + escapeHtml(k) + '</td><td class="num" style="color:var(--in)">' + (incomeCat[k] ? fmt(incomeCat[k]) : '-') + '</td><td class="num" style="color:var(--out)">' + (expenseCat[k] ? fmt(expenseCat[k]) : '-') + '</td>';
+      body.appendChild(tr);
+    });
+    $('dashEmpty').style.display = cats.length ? 'none' : 'block';
+
+    /* ອັບເດດຮອບ 17: ລາຍງານຍອດຂາຍແຕ່ລະເມນູ (ຈຳນວນ + ຍອດຂາຍ) ໃນໄລຍະເວລາທີ່ເລືອກ, ຮຽງລຳດັບຕາມຈຳນວນຂາຍຫຼາຍສຸດ */
+    var productSales = {};
+    cur.sales.forEach(function(s){
+      (itemsBySale[s.ID] || []).forEach(function(it){
+        var pid = it.ProductID;
+        if (!productSales[pid]) productSales[pid] = { name: it.ProductName || 'ບໍ່ມີຊື່', img: imgById[pid] || '', qty: 0, total: 0 };
+        productSales[pid].qty += Number(it.Qty) || 0;
+        productSales[pid].total += Number(it.LineTotal) || 0;
+      });
+    });
+    var prodList = Object.keys(productSales).map(function(pid){ return productSales[pid]; });
+    prodList.sort(function(a, b){ return b.qty - a.qty; });
+    var prodBody = $('dashProductBody');
+    prodBody.innerHTML = '';
+    prodList.forEach(function(p){
+      var tr = document.createElement('tr');
+      var thumb = p.img ? '<img class="row-thumb" src="' + p.img + '">' : '';
+      tr.innerHTML = '<td>' + thumb + escapeHtml(p.name) + '</td><td class="num">' + fmt(p.qty) + '</td><td class="num" style="color:var(--in)">' + fmt(p.total) + '</td>';
+      prodBody.appendChild(tr);
+    });
+    $('dashProductEmpty').style.display = prodList.length ? 'none' : 'block';
+  });
+}
+/* ---------- ກຣາບວົງມົນ ສັດສ່ວນລາຍຮັບຕາມໝວດສິນຄ້າ (ອັບເດດຮອບ 8) ---------- */
+var DASH_CAT_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+var DASH_OTHER_COLOR = '#9a9890';
+function renderCategoryDonut(incomeCat){
+  var box = $('dashCatDonut');
+  var entries = Object.keys(incomeCat).map(function(k){ return { name: k, value: Number(incomeCat[k]) || 0 }; }).filter(function(e){ return e.value > 0; });
+  entries.sort(function(a, b){ return b.value - a.value; });
+  if (!entries.length) { box.innerHTML = '<div class="empty" style="padding:16px 0">ຍັງບໍ່ມີຂໍ້ມູນລາຍຮັບ</div>'; return; }
+  var MAX_SLICES = 7;
+  var slices = entries.slice(0, MAX_SLICES);
+  if (entries.length > MAX_SLICES) {
+    var otherTotal = 0;
+    entries.slice(MAX_SLICES).forEach(function(e){ otherTotal += e.value; });
+    slices.push({ name: 'ອື່ນໆ', value: otherTotal, isOther: true });
+  }
+  var total = 0;
+  slices.forEach(function(s){ total += s.value; });
+  if (total <= 0) { box.innerHTML = '<div class="empty" style="padding:16px 0">ຍັງບໍ່ມີຂໍ້ມູນລາຍຮັບ</div>'; return; }
+
+  var R = 72, CX = 90, CY = 90, STROKE = 28;
+  var circumference = 2 * Math.PI * R;
+  var gapDeg = slices.length > 1 ? 2 : 0;
+  var cursor = -90;
+  var svgParts = [];
+  var legendParts = [];
+  slices.forEach(function(s, i){
+    var color = s.isOther ? DASH_OTHER_COLOR : DASH_CAT_COLORS[i % DASH_CAT_COLORS.length];
+    var pct = s.value / total;
+    var angle = pct * 360;
+    var segAngle = Math.max(angle - gapDeg, 0.001);
+    var dash = (segAngle / 360) * circumference;
+    var gapLen = circumference - dash;
+    svgParts.push('<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="' + STROKE + '" stroke-dasharray="' + dash.toFixed(2) + ' ' + gapLen.toFixed(2) + '" transform="rotate(' + cursor.toFixed(2) + ' ' + CX + ' ' + CY + ')"><title>' + escapeHtml(s.name) + ': ' + fmt(s.value) + ' ກີບ (' + (pct * 100).toFixed(1) + '%)</title></circle>');
+    cursor += angle;
+    legendParts.push(
+      '<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--line)">' +
+        '<span style="width:11px;height:11px;border-radius:3px;background:' + color + ';flex:none"></span>' +
+        '<span style="flex:1;font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(s.name) + '</span>' +
+        '<span style="font-size:12px;color:var(--muted);flex:none">' + (pct * 100).toFixed(1) + '%</span>' +
+        '<span style="font-size:12.5px;font-weight:700;color:var(--ink);flex:none;min-width:70px;text-align:right">' + fmt(s.value) + '</span>' +
+      '</div>'
+    );
+  });
+  var svg = '<svg viewBox="0 0 180 180" width="180" height="180" style="display:block">' +
+    svgParts.join('') +
+    '<text x="90" y="86" text-anchor="middle" font-size="11" fill="var(--muted)">ລາຍຮັບລວມ</text>' +
+    '<text x="90" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">' + fmt(total) + '</text>' +
+    '</svg>';
+  box.innerHTML = '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center">' +
+    '<div style="flex:none">' + svg + '</div>' +
+    '<div style="flex:1;min-width:200px">' + legendParts.join('') + '</div>' +
+  '</div>';
+}
+function renderDashboardChart(map){
+  var box = $('dashChart');
+  var keys = Object.keys(map).sort();
+  if (!keys.length) { box.innerHTML = ''; return; }
+  var maxAbs = 1;
+  keys.forEach(function(k){ var m = map[k]; maxAbs = Math.max(maxAbs, m.income, m.expense); });
+  var barW = 9, gap = 7, groupGap = 10, H = 120, maxH = 86;
+  var w = keys.length * (barW * 2 + gap + groupGap) + groupGap;
+  var svg = '<svg viewBox="0 0 ' + w + ' ' + (H + 18) + '" width="' + w + '" height="' + (H + 18) + '" style="display:block;max-width:100%">';
+  svg += '<line x1="0" y1="' + maxH + '" x2="' + w + '" y2="' + maxH + '" stroke="var(--line)" stroke-width="1"></line>';
+  keys.forEach(function(k, i){
+    var m = map[k];
+    var hIn = Math.round((m.income / maxAbs) * (maxH - 4));
+    var hOut = Math.round((m.expense / maxAbs) * (maxH - 4));
+    var x = groupGap + i * (barW * 2 + gap + groupGap);
+    svg += '<rect x="' + x + '" y="' + (maxH - hIn) + '" width="' + barW + '" height="' + Math.max(hIn, 1) + '" rx="2" fill="var(--in)"><title>' + k + ' ລາຍຮັບ: ' + fmt(m.income) + '</title></rect>';
+    svg += '<rect x="' + (x + barW + gap) + '" y="' + (maxH - hOut) + '" width="' + barW + '" height="' + Math.max(hOut, 1) + '" rx="2" fill="var(--out)"><title>' + k + ' ລາຍຈ່າຍ: ' + fmt(m.expense) + '</title></rect>';
+    var day = k.split('-')[2];
+    svg += '<text x="' + (x + barW) + '" y="' + (H + 12) + '" font-size="9" text-anchor="middle" fill="var(--muted)">' + day + '</text>';
+  });
+  svg += '</svg>';
+  box.innerHTML = '<div class="hint">↔️ ເລື່ອນເບິ່ງໄດ້ · ສີຂຽວ=ລາຍຮັບ ສີແດງ=ລາຍຈ່າຍ</div><div class="tbl-scroll">' + svg + '</div>';
+}
+
+/* ---------- ລັອກອິນ / ບັນຊີຜູ້ໃຊ້ ---------- */
+var SESSION_KEY = 'syposSessionV1';
+var SESSION = null;
+try { SESSION = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { SESSION = null; }
+var LOGIN_MODE = 'login';
+var ROLE_LABEL = { admin: 'ຜູ້ດູແລລະບົບ', owner: 'ເຈົ້າຂອງຮ້ານ', staff: 'ພະນັກງານ' };
+
+function saveSession(){ try { localStorage.setItem(SESSION_KEY, JSON.stringify(SESSION)); } catch (e) {} }
+function isAdmin(){ return !!(SESSION && SESSION.user.role === 'admin'); }
+function isOwner(){ return !!(SESSION && (SESSION.user.role === 'owner' || SESSION.user.role === 'admin')); }
+
+/** ລຶບ session ແລະ ຂໍ້ມູນທີ່ແຄັດໄວ້ໃນເຄື່ອງ ເພື່ອບໍ່ໃຫ້ຄົນຕໍ່ໄປທີ່ໃຊ້ເຄື່ອງນີ້ເຫັນຂໍ້ມູນ */
+function endSession(){
+  try {
+    Object.keys(localStorage).forEach(function(k){ if (k.indexOf(BOOTSTRAP_CACHE_KEY) === 0) localStorage.removeItem(k); });
+    localStorage.removeItem(SESSION_KEY);
+  } catch (e) {}
+  SESSION = null;
+  invalidateDataCache();
+}
+
+function applyRole(){
+  var role = SESSION ? SESSION.user.role : '';
+  document.body.classList.remove('role-admin', 'role-owner', 'role-staff');
+  if (role) document.body.classList.add('role-' + role);
+  $('userChip').textContent = SESSION ? ('👤 ' + SESSION.user.name + ' · ' + (ROLE_LABEL[role] || role)) : '';
+  var active = document.querySelector('#tabs button.on');
+  if (role === 'staff' && active && active.classList.contains('owner-only')) document.querySelector('#tabs button[data-tab="pos"]').click();
+}
+
+function showLogin(msg){
+  var setup = LOGIN_MODE === 'setup';
+  $('loginTitle').textContent = setup ? 'ຕັ້ງຄ່າຄັ້ງທຳອິດ' : 'ເຂົ້າສູ່ລະບົບ';
+  $('loginSub').textContent = setup ? 'ສ້າງບັນຊີຜູ້ດູແລລະບົບ' : 'ລະບົບ POS ຂາຍເຄື່ອງ';
+  $('setupNameRow').style.display = setup ? '' : 'none';
+  $('setupHint').style.display = setup ? '' : 'none';
+  $('loginBtn').textContent = setup ? 'ສ້າງບັນຊີ ແລະ ເຂົ້າສູ່ລະບົບ' : 'ເຂົ້າສູ່ລະບົບ';
+  $('loginPass').setAttribute('autocomplete', setup ? 'new-password' : 'current-password');
+  $('loginErr').textContent = msg || '';
+  $('loginErr').classList.toggle('show', !!msg);
+  $('loginPass').value = '';
+  $('loginScreen').classList.add('show');
+  setTimeout(function(){ (setup ? $('loginName') : $('loginUser')).focus(); }, 50);
+}
+
+function startSession(res){
+  SESSION = { token: res.token, user: res.user };
+  saveSession();
+  $('loginScreen').classList.remove('show');
+  STATE.currentShop = res.user.role === 'admin' ? STATE.currentShop : res.user.shopId;
+  STATE.currentBranch = null;
+  applyRole();
+  bootFromCacheThenNetwork();
+}
+
+$('loginPassToggle').addEventListener('click', function(){
+  var el = $('loginPass');
+  el.type = el.type === 'password' ? 'text' : 'password';
+});
+
+$('loginForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var user = $('loginUser').value.trim(), pass = $('loginPass').value;
+  var onFail = function(msg){ $('loginErr').textContent = msg; $('loginErr').classList.add('show'); };
+  var call = function(fn, args){
+    setBusy(true);
+    var timedOut = false;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ timedOut = true; if (ctrl) ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.json(); })
+      .then(function(res){ clearTimeout(timer); setBusy(false); if (res.ok) startSession(res.result); else onFail(res.error); })
+      .catch(function(err){ clearTimeout(timer); setBusy(false); onFail(timedOut ? 'ເຊື່ອມຕໍ່ຊ້າເກີນໄປ, ກະລຸນາລອງໃໝ່' : ('ເຊື່ອມຕໍ່ບໍ່ໄດ້: ' + (err && err.message ? err.message : err))); });
+  };
+  if (LOGIN_MODE === 'setup') call('setupFirstAdmin', [$('loginName').value.trim(), user, pass]);
+  else call('login', [user, pass]);
+});
+
+$('logoutBtn').addEventListener('click', function(){
+  confirmModal('ອອກຈາກລະບົບ?').then(function(ok){
+  if (!ok) return;
+  var token = SESSION ? SESSION.token : '';
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'logout', args: [], token: token }) }).catch(function(){});
+  endSession();
+  location.reload();
+  });
+});
+
+$('settingsBtn').addEventListener('click', function(){
+  renderShops(); renderBranches(); renderEmployeeManage(); renderUserShopSelect(); renderUsers();
+  $('settingsModal').classList.add('show');
+  $('settingsModal').querySelector('.box').scrollTop = 0;
+});
+function closeSettings(){ $('settingsModal').classList.remove('show'); }
+$('closeSettingsBtn').addEventListener('click', closeSettings);
+$('closeSettingsX').addEventListener('click', closeSettings);
+$('settingsModal').addEventListener('click', function(ev){ if (ev.target === this) closeSettings(); });
+
+$('changePwBtn').addEventListener('click', function(){
+  fieldsModal('🔑 ປ່ຽນລະຫັດຜ່ານ', [
+    { key: 'oldPw', label: 'ລະຫັດຜ່ານປັດຈຸບັນ', type: 'password' },
+    { key: 'newPw', label: 'ລະຫັດຜ່ານໃໝ່ (ຢ່າງໜ້ອຍ 6 ຕົວ)', type: 'password' },
+    { key: 'newPw2', label: 'ພິມລະຫັດຜ່ານໃໝ່ອີກຄັ້ງ', type: 'password' }
+  ], { okLabel: 'ປ່ຽນລະຫັດຜ່ານ' }).then(function(v){
+    if (!v) return;
+    if (!v.oldPw || !v.newPw) { toast('❌ ກະລຸນາປ້ອນໃຫ້ຄົບ'); return; }
+    if (v.newPw !== v.newPw2) { toast('❌ ລະຫັດຜ່ານໃໝ່ບໍ່ກົງກັນ'); return; }
+    run('changeMyPassword', [v.oldPw, v.newPw], function(){ toast('✅ ປ່ຽນລະຫັດຜ່ານແລ້ວ'); });
+  });
+});
+
+/* ---------- ຈັດການບັນຊີຜູ້ໃຊ້ (ເຈົ້າຂອງຮ້ານ/ຜູ້ດູແລ) ---------- */
+function renderUserShopSelect(){
+  var sel = $('nuShop');
+  sel.innerHTML = '';
+  STATE.shops.forEach(function(s){
+    var o = document.createElement('option'); o.value = s.ID; o.textContent = s.Name; sel.appendChild(o);
+  });
+  sel.value = STATE.currentShop || '';
+}
+
+function renderUsers(){
+  if (!isOwner()) return;
+  run('listUsers', [], function(users){
+    var body = $('userBody');
+    body.innerHTML = '';
+    var list = isAdmin() ? users.filter(function(u){ return u.role === 'admin' || u.shopId === STATE.currentShop; }) : users;
+    if (!list.length) { body.innerHTML = '<tr><td colspan="4" class="hint">ຍັງບໍ່ມີບັນຊີ</td></tr>'; return; }
+    list.forEach(function(u){
+      var tr = document.createElement('tr');
+      var tagCls = !u.active ? 'role-tag off' : ('role-tag' + (u.role === 'staff' ? ' staff' : ''));
+      tr.innerHTML = '<td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(u.username) + '</td><td><span class="' + tagCls + '">' + (u.active ? (ROLE_LABEL[u.role] || u.role) : 'ປິດແລ້ວ') + '</span></td><td style="white-space:nowrap"></td>';
+      var td = tr.lastElementChild;
+      if (SESSION && u.id !== SESSION.user.id) {
+        /* ອັບເດດຮອບ 19: ປຸ່ມ action 2 ອັນ (ຕັ້ງລະຫັດຜ່ານ / ປິດ-ເປີດບັນຊີ) ລວມເປັນເມນູ ⋮ ດຽວ */
+        var dd = makeDropdown([
+          {
+            icon: '🔑', label: 'ຕັ້ງລະຫັດຜ່ານໃໝ່',
+            onClick: function(){
+              promptModal('ລະຫັດຜ່ານໃໝ່ສຳລັບ ' + u.name + ' (ຢ່າງໜ້ອຍ 6 ຕົວ):', { type: 'password', title: 'ຕັ້ງລະຫັດຜ່ານໃໝ່' }).then(function(np){
+                if (np) run('resetUserPassword', [u.id, np], function(){ toast('✅ ຕັ້ງລະຫັດຜ່ານໃໝ່ແລ້ວ'); });
+              });
+            }
+          },
+          {
+            icon: u.active ? '⛔' : '✅', label: u.active ? 'ປິດບັນຊີ' : 'ເປີດບັນຊີຄືນ', danger: u.active,
+            onClick: function(){
+              if (u.active) {
+                confirmModal('ປິດບັນຊີ ' + u.name + '? ຄົນນີ້ຈະຖືກອອກຈາກລະບົບທັນທີ.', { danger: true, okLabel: 'ປິດບັນຊີ' }).then(function(ok){
+                  if (ok) run('setUserActive', [u.id, false], function(){ toast('✅ ອັບເດດແລ້ວ'); renderUsers(); });
+                });
+              } else {
+                run('setUserActive', [u.id, true], function(){ toast('✅ ອັບເດດແລ້ວ'); renderUsers(); });
+              }
+            }
+          }
+        ]);
+        td.appendChild(dd);
+      }
+      body.appendChild(tr);
+    });
+  });
+}
+
+$('addUserBtn').addEventListener('click', function(){
+  var u = { name: $('nuName').value.trim(), username: $('nuUser').value.trim(), password: $('nuPass').value, role: $('nuRole').value, shopId: isAdmin() ? $('nuShop').value : '' };
+  if (!u.username || !u.password) { toast('❌ ກະລຸນາປ້ອນຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດຜ່ານ'); return; }
+  run('addUser', [u], function(){
+    toast('✅ ເພີ່ມບັນຊີ ' + u.username + ' ແລ້ວ');
+    $('nuName').value = ''; $('nuUser').value = ''; $('nuPass').value = '';
+    renderUsers();
+  });
+});
+
+
+/* ---------- start ---------- */
+if (SESSION && SESSION.token) {
+  applyRole();
+  bootFromCacheThenNetwork();
+} else {
+  (function(){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'setupStatus', args: [] }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.json(); })
+      .then(function(res){ clearTimeout(timer); LOGIN_MODE = (res.ok && res.result.needsSetup) ? 'setup' : 'login'; showLogin(); })
+      .catch(function(){ clearTimeout(timer); showLogin(); });
+  })();
+}
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      /* ຕົວຢ່າງປັນຫາ: ຄົນເປີດແອັບ PWA ຈາກໜ້າຈໍຫຼັກ (ບໍ່ແມ່ນເປີດ tab browser ໃໝ່) ອາດຍັງໃຊ້
+         Service Worker/JS ສະບັບເກົ່າຄ້າງຢູ່ຕໍ່ໆໄປໂດຍບໍ່ຮູ້ຕົວ (browser ບໍ່ກວດ sw.js ສະບັບໃໝ່ທັນທີສະເໝີ)
+         ເຮັດໃຫ້ຮູ້ສຶກວ່າແອັບ "ຄ້າງ" ເພາະໂຄ້ດເກົ່າ/ບໍ່ກົງກັບ backend ປັດຈຸບັນ — ແກ້ໂດຍ:
+         1) ບັງຄັບກວດ sw.js ສະບັບໃໝ່ທັນທີທີ່ເປີດແອັບ ແລະ ທຸກຄັ້ງທີ່ສະຫຼັບກັບມາເປີດແອັບຄືນ (visibilitychange)
+         2) ເມື່ອພົບ Service Worker ໃໝ່ຕິດຕັ້ງ+ເຂົ້າຄວບຄຸມໜ້າແລ້ວ (controllerchange) ໃຫ້ reload ໜ້າອັດຕະໂນມັດ
+            ຄັ້ງດຽວ (ກັນ loop ດ້ວຍ REFRESHING_) ເພື່ອດຶງ index.html+ໂຄ້ດລ່າສຸດມາໃຊ້ທັນທີ */
+      try {
+        reg.update();
+        document.addEventListener('visibilitychange', function(){
+          if (document.visibilityState === 'visible') reg.update();
+        });
+      } catch (e) {}
+    }).catch(function(err){ console.warn('SW register failed', err); });
+    var REFRESHING_ = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (REFRESHING_) return;
+      REFRESHING_ = true;
+      location.reload();
+    });
+  });
+}
+</script>
+</body>
+</html>
