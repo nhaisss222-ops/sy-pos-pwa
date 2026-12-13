@@ -111,6 +111,12 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 
 .modal{position:fixed;inset:0;background:rgba(16,33,29,.45);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:0}
 .modal.show{display:flex}
+/* ປັອບອັບຢືນຢັນຕ້ອງຂຶ້ນເທິງໜ້າຕ່າງອື່ນສະເໝີ (ເຊັ່ນ ຢືນຢັນຍົກເລີກບິນ ຈາກໜ້າ ບິນຈ່າຍແລ້ວ) */
+#genModal{z-index:78}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:-18px;background:#fff;z-index:2;padding:4px 0}
+.modal-head h3{margin:0}
+.modal-x{border:none;background:#eef2f0;color:var(--ink);cursor:pointer;font-size:18px;line-height:1;width:34px;height:34px;border-radius:50%;flex:0 0 auto}
+.modal-x:hover{background:#dfe7e3}
 .modal .box{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 22px;max-width:520px;width:100%;box-shadow:0 -10px 40px rgba(0,0,0,.25);max-height:86vh;overflow:auto}
 .modal .box.lg{max-width:720px}
 @media (min-width:600px){.modal{align-items:center}.modal .box{border-radius:var(--radius);max-height:90vh}}
@@ -914,7 +920,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <!-- ===== PAID BILLS MODAL ===== -->
 <div class="modal" id="paidBillsModal">
 <div class="box">
-<h3>✅ ບິນຈ່າຍແລ້ວ</h3>
+<div class="modal-head"><h3>✅ ບິນຈ່າຍແລ້ວ</h3><button type="button" class="modal-x" id="closePaidBillsX" aria-label="ປິດ">✕</button></div>
 <div class="row" style="align-items:center;gap:6px;margin-bottom:10px">
 <button type="button" class="btn ghost" id="paidBillsDatePrev" style="flex:0 0 auto;padding:8px 14px">◀</button>
 <input type="date" id="paidBillsDate" style="flex:1">
@@ -931,7 +937,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <!-- ===== SALE DETAIL MODAL ===== -->
 <div class="modal" id="saleDetailModal">
 <div class="box lg">
-<h3>🧾 ລາຍລະອຽດບິນ</h3>
+<div class="modal-head"><h3>🧾 ລາຍລະອຽດບິນ</h3><button type="button" class="modal-x" id="closeSaleDetailX" aria-label="ປິດ">✕</button></div>
 <div id="saleDetailMeta" style="font-size:12.5px;color:var(--muted);margin-bottom:8px"></div>
 <div id="saleDetailLines"></div>
 <div id="saleDetailSplit" style="display:none;font-size:12.5px;color:var(--muted);margin-top:8px"></div>
@@ -1777,6 +1783,7 @@ function escapeHtml(s){
 var GEN_MODAL_RESOLVE_ = null;
 function closeGenModal(result){
   $('genModal').classList.remove('show');
+  $('genModalCancel').textContent = 'ຍົກເລີກ';
   var resolve = GEN_MODAL_RESOLVE_;
   GEN_MODAL_RESOLVE_ = null;
   if (resolve) resolve(result);
@@ -1793,6 +1800,7 @@ function confirmModal(message, opts){
     $('genModalMsg').textContent = message;
     $('genModalFields').innerHTML = '';
     $('genModalOk').textContent = opts.okLabel || 'ຕົກລົງ';
+    $('genModalCancel').textContent = opts.cancelLabel || 'ຍົກເລີກ';
     $('genModalOk').className = 'btn' + (opts.danger ? ' warn' : '');
     $('genModalOk').onclick = function(){ closeGenModal(true); };
     $('genModal').classList.add('show');
@@ -2222,6 +2230,7 @@ function openPaidBillsModal(){
 }
 $('paidBillsChip').addEventListener('click', openPaidBillsModal);
 $('closePaidBillsBtn').addEventListener('click', function(){ $('paidBillsModal').classList.remove('show'); });
+$('closePaidBillsX').addEventListener('click', function(){ $('paidBillsModal').classList.remove('show'); });
 
 function renderPaidBillsForSelectedDate(){
   var dateStr = $('paidBillsDate').value || todayStr();
@@ -2281,7 +2290,7 @@ function renderPaidBillsModal(rows, itemsBySale, allowVoid){
 }
 
 function confirmVoid(saleId, branchId, items, after){
-  confirmModal('ຍົກເລີກລາຍການຂາຍນີ້ (ສະຕັອກຈະຄືນ)?', { danger: true, okLabel: 'ຍົກເລີກບິນ' }).then(function(ok){
+  confirmModal('ຕ້ອງການຍົກເລີກບິນນີ້ແທ້ບໍ່?\nສິນຄ້າຈະຄືນເຂົ້າສະຕັອກ ແລະ ຍອດຂາຍຈະຖືກຫັກອອກ.', { title: '🗑️ ຢືນຢັນການຍົກເລີກບິນ', danger: true, okLabel: 'ຢືນຢັນຍົກເລີກ', cancelLabel: 'ບໍ່, ເກັບບິນໄວ້' }).then(function(ok){
   if (!ok) return;
   /* ຮອບ 22: ຍົກເລີກບິນແລ້ວໃຫ້ແຖວຫາຍທັນທີ (ສະຕັອກ/ຕົວນັບປັບທັນທີ) ແລ້ວຄ່ອຍສົ່ງຄຳສັ່ງໄປ server ເບື້ອງຫຼັງ —
      ຖ້າ server ປະຕິເສດ/ເນັດຂາດ ຈຶ່ງຍ້ອນຄືນທຸກຢ່າງແລະໂຫຼດບິນຈິງຄືນມາສະແດງ */
@@ -2332,6 +2341,7 @@ function showSaleDetail(sale, items){
   $('saleDetailModal').classList.add('show');
 }
 $('closeSaleDetailBtn').addEventListener('click', function(){ $('saleDetailModal').classList.remove('show'); });
+$('closeSaleDetailX').addEventListener('click', function(){ $('saleDetailModal').classList.remove('show'); });
 
 /* ---------- products tab ---------- */
 function renderProductCategorySelect(){
