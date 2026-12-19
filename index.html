@@ -221,6 +221,31 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 .clickable-row{cursor:pointer}
+/* ໜ້າ ບິນຈ່າຍແລ້ວ: ສະຫຼຸບຍອດມື້ + ບິນແຕ່ລະໃບເປັນບັດ ອ່ານງ່າຍ */
+.pb-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.pb-sum .c{background:var(--bg);border-radius:12px;padding:8px 10px}
+.pb-sum .k{font-size:11.5px;color:var(--muted)}
+.pb-sum .v{font-size:15px;font-weight:700;color:var(--ink);margin-top:2px;white-space:nowrap}
+.pb-sum .c.all{grid-column:1/-1;background:var(--accent-soft)}
+.pb-sum .c.all .v{font-size:20px;color:var(--accent)}
+.pb-card{display:block;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.pb-card:hover{background:#f6f8f7}
+.pb-top{display:flex;align-items:center;gap:8px}
+.pb-no{font-size:12px;color:var(--muted);font-weight:600}
+.pb-time{font-size:16px;font-weight:700}
+.pb-tot{margin-left:auto;font-size:17px;font-weight:800;color:var(--accent);white-space:nowrap}
+.pb-items{margin:6px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.55}
+.pb-items li{display:flex;gap:8px}
+.pb-items .q{color:var(--muted);white-space:nowrap;margin-left:auto}
+.pb-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.pay-chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pay-chip.cash{background:#dcf5e9;color:#0b5f47}
+.pay-chip.transfer{background:#e0e9ff;color:#1d4ed8}
+.pay-chip.split{background:#f1e6fd;color:#7e22ce}
+#saleDetailModal .cart-line .nm{font-size:15px;font-weight:600}
+#saleDetailModal .cart-line .pr{font-size:13px;font-weight:400}
+#saleDetailModal .tot{font-size:20px}
+.pb-del{margin-left:auto;border:1px solid #f3c9b5;background:#fff7f3;color:#c2410c;border-radius:10px;font-size:12.5px;font-weight:600;padding:5px 10px;cursor:pointer}
 .clickable-row:hover{background:#f6f8f7}
 #sumBody tr.sel{background:var(--accent-soft)}
 #sumBody tr.sel td:first-child{font-weight:700;color:var(--accent)}
@@ -926,6 +951,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <input type="date" id="paidBillsDate" style="flex:1">
 <button type="button" class="btn ghost" id="paidBillsDateNext" style="flex:0 0 auto;padding:8px 14px">▶</button>
 </div>
+<div id="paidBillsSummary"></div>
 <div id="paidBillsList"></div>
 <div class="empty" id="paidBillsEmpty" style="display:none">ຍັງບໍ່ມີບິນຈ່າຍແລ້ວ</div>
 <div class="row" style="margin-top:12px">
@@ -2261,30 +2287,68 @@ $('paidBillsDateNext').addEventListener('click', function(){
   renderPaidBillsForSelectedDate();
 });
 
+function payChipFor(s){
+  if (s.PaymentType === 'split') return '<span class="pay-chip split">🔀 ແຍກຈ່າຍ</span>';
+  if (s.PaymentType === 'cash') return '<span class="pay-chip cash">💵 ເງິນສົດ</span>';
+  return '<span class="pay-chip transfer">🏦 ເງິນໂອນ</span>';
+}
+/* ສະຫຼຸບຍອດຂອງມື້ທີ່ເລືອກ (ຈຳນວນບິນ, ລວມ, ເງິນສົດ, ເງິນໂອນ) ຢູ່ເທິງລາຍການບິນ */
+function renderPaidBillsSummary(rows){
+  var box = $('paidBillsSummary');
+  if (!rows.length) { box.innerHTML = ''; return; }
+  var tot = 0, cash = 0, tr = 0;
+  rows.forEach(function(s){
+    var t = Number(s.Total) || 0; tot += t;
+    if (s.PaymentType === 'split') { cash += Number(s.CashAmount) || 0; tr += Number(s.TransferAmount) || 0; }
+    else if (s.PaymentType === 'cash') cash += t; else tr += t;
+  });
+  box.innerHTML = '<div class="pb-sum">' +
+    '<div class="c all"><div class="k">ລວມທັງໝົດ · ' + rows.length + ' ບິນ</div><div class="v">' + fmt(tot) + ' ກີບ</div></div>' +
+    '<div class="c"><div class="k">💵 ເງິນສົດ</div><div class="v">' + fmt(cash) + '</div></div>' +
+    '<div class="c"><div class="k">🏦 ເງິນໂອນ</div><div class="v">' + fmt(tr) + '</div></div>' +
+    '<div class="c"><div class="k">ສະເລ່ຍ/ບິນ</div><div class="v">' + fmt(Math.round(tot / rows.length)) + '</div></div>' +
+    '</div>';
+}
 function renderPaidBillsModal(rows, itemsBySale, allowVoid){
   var box = $('paidBillsList');
   box.innerHTML = '';
-  rows.forEach(function(s){
+  var shown = rows.slice();
+  renderPaidBillsSummary(shown);
+  rows.forEach(function(s, idx){
     var items = itemsBySale[s.ID] || [];
-    var itNames = items.map(function(it){ return it.ProductName + ' x' + it.Qty; }).join(', ');
-    var line = document.createElement('div');
-    line.className = 'held-line clickable-row';
-    line.innerHTML = '<div class="nm">' + s.Time + ' · ' + escapeHtml(itNames || 'ການຂາຍ') + '<div class="meta">' + payIconFor(s) + (s.PaymentType === 'split' ? ' ແຍກຈ່າຍ (💵' + fmt(s.CashAmount) + ' · 🏦' + fmt(s.TransferAmount) + ')' : (s.PaymentType === 'cash' ? ' ເງິນສົດ' : ' ເງິນໂອນ')) + '</div></div>' +
-      '<div class="tot">' + fmt(s.Total) + '</div>';
-    line.addEventListener('click', function(){ showSaleDetail(s, items); });
+    var card = document.createElement('div');
+    card.className = 'pb-card clickable-row';
+    var maxLines = 4;
+    var lis = items.slice(0, maxLines).map(function(it){
+      return '<li><span>' + escapeHtml(it.ProductName) + '</span><span class="q">×' + it.Qty + '</span></li>';
+    }).join('');
+    if (items.length > maxLines) lis += '<li style="color:var(--muted)">+ ອີກ ' + (items.length - maxLines) + ' ລາຍການ (ກົດເບິ່ງ)</li>';
+    if (!items.length) lis = '<li style="color:var(--muted)">ການຂາຍ</li>';
+    var foot = payChipFor(s);
+    if (s.PaymentType === 'split') foot += '<span>💵 ' + fmt(s.CashAmount) + ' · 🏦 ' + fmt(s.TransferAmount) + '</span>';
+    if (Number(s.Discount) > 0) foot += '<span>🏷️ ຫຼຸດ ' + fmt(s.Discount) + '</span>';
+    var emp = employeeName(s.EmployeeID);
+    if (emp) foot += '<span>👤 ' + escapeHtml(emp) + '</span>';
+    card.innerHTML = '<div class="pb-top"><span class="pb-no">#' + (rows.length - idx) + '</span><span class="pb-time">' + escapeHtml(s.Time) + '</span><span class="pb-tot">' + fmt(s.Total) + '</span></div>' +
+      '<ul class="pb-items">' + lis + '</ul>' +
+      '<div class="pb-foot">' + foot + '</div>';
+    card.addEventListener('click', function(){ showSaleDetail(s, items); });
     if (allowVoid) {
       var delBtn = document.createElement('button');
-      delBtn.className = 'icon-btn owner-only'; delBtn.textContent = '🗑️';
+      delBtn.type = 'button';
+      delBtn.className = 'pb-del owner-only'; delBtn.textContent = '🗑️ ຍົກເລີກບິນ';
       delBtn.addEventListener('click', function(ev){
         ev.stopPropagation();
         confirmVoid(s.ID, s.BranchID, items, function(){
-          line.remove();
+          card.remove();
+          shown = shown.filter(function(x){ return x !== s; });
+          renderPaidBillsSummary(shown);
           $('paidBillsEmpty').style.display = box.children.length ? 'none' : 'block';
         });
       });
-      line.appendChild(delBtn);
+      card.querySelector('.pb-foot').appendChild(delBtn);
     }
-    box.appendChild(line);
+    box.appendChild(card);
   });
   $('paidBillsEmpty').style.display = rows.length ? 'none' : 'block';
 }
@@ -2315,7 +2379,7 @@ function confirmVoid(saleId, branchId, items, after){
 
 function showSaleDetail(sale, items){
   var payLabel = sale.PaymentType === 'cash' ? '💵 ເງິນສົດ' : (sale.PaymentType === 'transfer' ? '🏦 ເງິນໂອນ' : '🔀 ແຍກຈ່າຍ');
-  $('saleDetailMeta').textContent = sale.Date + ' ' + sale.Time + ' · ' + payLabel + (employeeName(sale.EmployeeID) ? ' · 👤 ' + employeeName(sale.EmployeeID) : '') + (sale.Note ? ' · ' + sale.Note : '');
+  $('saleDetailMeta').innerHTML = '<div class="pb-foot" style="margin:0;font-size:13px"><b style="color:var(--ink);font-size:14px">🕒 ' + escapeHtml(sale.Date + ' ' + sale.Time) + '</b>' + payChipFor(sale) + (employeeName(sale.EmployeeID) ? '<span>👤 ' + escapeHtml(employeeName(sale.EmployeeID)) + '</span>' : '') + '</div>' + (sale.Note ? '<div style="margin-top:4px">📝 ' + escapeHtml(sale.Note) + '</div>' : '');
   var box = $('saleDetailLines');
   box.innerHTML = '';
   items.forEach(function(it){
