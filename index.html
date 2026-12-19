@@ -933,7 +933,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <!-- ===== HELD BILLS MODAL ===== -->
 <div class="modal" id="heldBillsModal">
 <div class="box">
-<h3>🧾 ບິນລໍຖ້າ</h3>
+<div class="modal-head"><h3>🧾 ບິນລໍຖ້າ</h3><button type="button" class="modal-x" id="closeHeldBillsX" aria-label="ປິດ">✕</button></div>
 <div id="heldBillsList"></div>
 <div class="empty" id="heldBillsEmpty" style="display:none">ບໍ່ມີບິນລໍຖ້າ</div>
 <div class="row" style="margin-top:12px">
@@ -2046,6 +2046,7 @@ $('heldBillsChip').addEventListener('click', function(){
   });
 });
 $('closeHeldBillsBtn').addEventListener('click', function(){ $('heldBillsModal').classList.remove('show'); });
+$('closeHeldBillsX').addEventListener('click', function(){ $('heldBillsModal').classList.remove('show'); });
 
 function renderHeldBillsModal(){
   var list = STATE.heldBills.filter(function(h){ return h.BranchID === STATE.currentBranch; });
