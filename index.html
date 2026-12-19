@@ -86,6 +86,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #0f7a5a33;border-color
 .pcard .pr{font-size:16px;color:var(--accent);font-weight:800;margin-top:auto}
 .pcard .st{position:absolute;top:7px;right:7px;font-size:12px;color:#fff;background:rgba(10,20,16,.55);padding:3px 9px;border-radius:999px}
 .pcard .st.low{background:var(--out)}
+/* ຮອບ 38: ກາດທຸກກາດໃນໜ້າຂາຍເຄື່ອງ ລອຍຂຶ້ນຈາກພື້ນຫຼັງ */
+#view-pos > .card{background:transparent;border:none;box-shadow:none;padding:4px 2px 0}
+#view-pos .pgrid{gap:12px}
+#view-pos .pcard{border:none;box-shadow:0 1px 2px rgba(16,32,26,.06),0 6px 16px rgba(16,32,26,.10);transition:transform .12s ease,box-shadow .12s ease}
+#view-pos .pcard:hover{border:none;box-shadow:0 2px 4px rgba(16,32,26,.08),0 10px 22px rgba(16,32,26,.14)}
+#view-pos .pcard:active{transform:translateY(1px) scale(.98);box-shadow:0 1px 3px rgba(16,32,26,.10)}
+#view-pos .bscar-track{padding:4px 2px 10px}
+#view-pos .bscar-slide{box-shadow:0 1px 2px rgba(16,32,26,.06),0 6px 16px rgba(16,32,26,.12)}
+#view-pos #posSearch{background:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(16,32,26,.05),0 4px 12px rgba(16,32,26,.08)}
+#view-pos .chip-row .chip,#view-pos h2 .chip{box-shadow:0 1px 2px rgba(16,32,26,.05),0 3px 8px rgba(16,32,26,.08)}
 .pcard[disabled]{opacity:.45;cursor:not-allowed}
 /* ສິນຄ້າທີ່ບໍ່ມີຮູບ: ສະແດງເປັນກ່ອງສີເທົາລ້ວນ, ບໍ່ມີຮູບ/ໄອຄອນ, ມີແຕ່ຕົວໜັງສືກາງກ່ອງ */
 .pcard.noimg{background:#e4e8ea;aspect-ratio:1/1}
