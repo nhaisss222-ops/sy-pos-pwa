@@ -235,6 +235,8 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 #cartModal .cart-line .lt{min-width:78px;text-align:right;font-size:14.5px;font-weight:700;white-space:nowrap}
 #cartModal .cart-line .lt s{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 #cartModal .cart-line .icon-btn{padding:4px 2px}
+#cartModal .cart-line .disc-chip{padding:3px 8px;font-size:12px;flex:0 0 auto}
+#cartModal .line-disc{padding:2px 0 4px}
 .line-disc .lt s{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .line-disc .lt.disc{color:var(--out)}
 
@@ -2017,9 +2019,14 @@ function renderCart(){
   STATE.cart.forEach(function(l, idx){
     var item = document.createElement('div');
     item.className = 'cart-item';
+    var type = l.discType === 'pct' ? 'pct' : 'kip';
+    /* ຮອບ 27/34: ສ່ວນຫຼຸດເປັນປ້າຍແທັກ ຢູ່ແຖວດຽວກັບຊື່ — ກົດປ້າຍຈຶ່ງຂະຫຍາຍຊ່ອງໃສ່ຈຳນວນຢູ່ລຸ່ມ */
+    var hasDisc = Number(l.discVal) > 0;
+    var chipTxt = l.discOpen ? '🏷️ ▴' : (hasDisc ? '🏷️ ' + (type === 'pct' ? l.discVal + '%' : fmt(l.discVal)) : '🏷️ ຫຼຸດ');
     var row = document.createElement('div');
     row.className = 'cart-line';
     row.innerHTML = '<div class="nm">' + escapeHtml(l.name) + '<div class="pr">' + fmt(l.price) + ' ກີບ/' + (l.unit || 'ອັນ') + '</div></div>' +
+      '<button type="button" class="disc-chip' + (l.discOpen ? ' open' : (hasDisc ? ' has' : '')) + '">' + chipTxt + '</button>' +
       '<div class="qtybox"><button type="button" data-a="dec">−</button><span>' + l.qty + '</span><button type="button" data-a="inc">+</button></div>' +
       '<span class="lt" data-idx="' + idx + '"></span>' +
       '<button type="button" class="icon-btn" data-a="rm">🗑️</button>';
@@ -2028,18 +2035,15 @@ function renderCart(){
     row.querySelector('[data-a="rm"]').addEventListener('click', function(){ STATE.cart.splice(idx, 1); renderCart(); });
     item.appendChild(row);
 
-    var type = l.discType === 'pct' ? 'pct' : 'kip';
     var disc = document.createElement('div');
     disc.className = 'line-disc';
-    /* ຮອບ 27: ສ່ວນຫຼຸດເປັນປ້າຍແທັກ — ກົດປ້າຍຈຶ່ງຂະຫຍາຍເປັນຊ່ອງໃສ່ຈຳນວນ */
-    var hasDisc = Number(l.discVal) > 0;
-    var chipTxt = l.discOpen ? '🏷️ ຫຼຸດ ▴' : (hasDisc ? '🏷️ ຫຼຸດ ' + (type === 'pct' ? l.discVal + '%' : fmt(l.discVal)) : '🏷️ ຫຼຸດ');
-    disc.innerHTML = '<button type="button" class="disc-chip' + (l.discOpen ? ' open' : (hasDisc ? ' has' : '')) + '">' + chipTxt + '</button>' +
-      '<span class="disc-edit"' + (l.discOpen ? '' : ' style="display:none"') + '>' +
+    if (!l.discOpen) disc.style.display = 'none';
+    disc.innerHTML = '<span class="lbl">🏷️ ສ່ວນຫຼຸດ</span>' +
+      '<span class="disc-edit">' +
       '<input type="text" inputmode="decimal" placeholder="0" value="' + (hasDisc ? (type === 'pct' ? l.discVal : fmt(l.discVal)) : '') + '">' +
       '<span class="disc-type"><button type="button" data-t="kip" class="' + (type === 'kip' ? 'on' : '') + '">ກີບ</button><button type="button" data-t="pct" class="' + (type === 'pct' ? 'on' : '') + '">%</button></span>' +
       '</span>';
-    disc.querySelector('.disc-chip').addEventListener('click', function(){
+    row.querySelector('.disc-chip').addEventListener('click', function(){
       var line = STATE.cart[idx];
       line.discOpen = !line.discOpen;
       renderCart();
