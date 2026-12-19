@@ -225,6 +225,11 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .disc-chip.has{border-style:solid;background:#ffedd5;color:#9a3412}
 .disc-chip.open{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent)}
 .line-disc .disc-edit{display:inline-flex;align-items:center;gap:6px}
+/* ຮອບ 32: ແຖວສິນຄ້າ = ຊື່ | − ຈຳນວນ + | ລາຄາ */
+#cartModal .cart-line .nm{min-width:0;overflow-wrap:anywhere}
+#cartModal .cart-line .lt{min-width:78px;text-align:right;font-size:14.5px;font-weight:700;white-space:nowrap}
+#cartModal .cart-line .lt s{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+#cartModal .cart-line .icon-btn{padding:4px 2px}
 .line-disc .lt s{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .line-disc .lt.disc{color:var(--out)}
 
@@ -2011,6 +2016,7 @@ function renderCart(){
     row.className = 'cart-line';
     row.innerHTML = '<div class="nm">' + escapeHtml(l.name) + '<div class="pr">' + fmt(l.price) + ' ກີບ/' + (l.unit || 'ອັນ') + '</div></div>' +
       '<div class="qtybox"><button type="button" data-a="dec">−</button><span>' + l.qty + '</span><button type="button" data-a="inc">+</button></div>' +
+      '<span class="lt" data-idx="' + idx + '"></span>' +
       '<button type="button" class="icon-btn" data-a="rm">🗑️</button>';
     row.querySelector('[data-a="inc"]').addEventListener('click', function(){ STATE.cart[idx].qty += 1; renderCart(); });
     row.querySelector('[data-a="dec"]').addEventListener('click', function(){ STATE.cart[idx].qty -= 1; if (STATE.cart[idx].qty <= 0) STATE.cart.splice(idx, 1); renderCart(); });
@@ -2027,8 +2033,7 @@ function renderCart(){
       '<span class="disc-edit"' + (l.discOpen ? '' : ' style="display:none"') + '>' +
       '<input type="text" inputmode="decimal" placeholder="0" value="' + (hasDisc ? (type === 'pct' ? l.discVal : fmt(l.discVal)) : '') + '">' +
       '<span class="disc-type"><button type="button" data-t="kip" class="' + (type === 'kip' ? 'on' : '') + '">ກີບ</button><button type="button" data-t="pct" class="' + (type === 'pct' ? 'on' : '') + '">%</button></span>' +
-      '</span>' +
-      '<span class="lt" data-idx="' + idx + '"></span>';
+      '</span>';
     disc.querySelector('.disc-chip').addEventListener('click', function(){
       var line = STATE.cart[idx];
       line.discOpen = !line.discOpen;
