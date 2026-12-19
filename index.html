@@ -217,6 +217,9 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 /* ໜ້າກະຕ່າ: ກະທັດຮັດ ເຫັນສິນຄ້າໄດ້ຫຼາຍແຖວໃນຈໍດຽວ (ຮອບ 26) */
 #cartModal .box{max-width:640px;max-height:94vh;padding:14px 14px 18px;font-size:15px}
 #cartModal .modal-head{top:-14px;margin-bottom:6px}
+/* ຮອບ 42: ຊື່ລູກຄ້າ ຢູ່ເທິງ ແລະ ຈຶ້ງໄວ້ພ້ອມຫົວກະຕ່າ */
+#cartModal .cart-sticky{position:sticky;top:-14px;z-index:4;background:#fff;margin:-14px -14px 6px;padding:14px 14px 8px;border-bottom:1px solid var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.15)}
+#cartModal .cart-sticky .modal-head{position:static;padding:0}
 #cartModal h3{font-size:17px}
 #cartModal .cart-line{padding:6px 0 2px;gap:8px}
 #cartModal .cart-line .nm{font-size:15px;font-weight:600}
@@ -891,7 +894,12 @@ try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
 <!-- ===== CART MODAL ===== -->
 <div class="modal" id="cartModal">
 <div class="box">
+<div class="cart-sticky">
 <div class="modal-head"><h3>🛒 ກະຕ່າສິນຄ້າ</h3><button type="button" class="modal-x" id="closeCartX" aria-label="ປິດ">✕</button></div>
+<label class="fld" style="margin-top:0">👤 ຊື່ລູກຄ້າ / ຊື່ບິນ
+<input type="text" id="holdCustomerName" placeholder="ເຊັ່ນ: ບິນລຸງແດງ">
+</label>
+</div>
 <div id="cartLines"></div>
 <div class="empty" id="cartEmptyMsg" style="display:none">ກະຕ່າວ່າງເປົ່າ</div>
 <div class="row" style="justify-content:space-between;margin-top:10px">
@@ -906,9 +914,6 @@ try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
 <span style="font-weight:700">ລວມທັງໝົດ</span>
 <span class="tot" id="modalTotal">0 ກີບ</span>
 </div>
-<label class="fld" style="margin-top:10px">ຊື່ລູກຄ້າ / ຊື່ບິນ (ສຳລັບບັນທຶກລໍຖ້າ)
-<input type="text" id="holdCustomerName" placeholder="ເຊັ່ນ: ບິນລຸງແດງ">
-</label>
 <label class="fld">ພະນັກງານຂາຍ (ບໍ່ຈຳເປັນ)
 <select id="saleEmployee"><option value="">(ບໍ່ລະບຸ)</option></select>
 </label>
