@@ -15,7 +15,7 @@
 <style>
 :root{
 --bg:#f4f6f5; --card:#ffffff; --ink:#16211d; --muted:#6b7d76;
---line:#e2e8e5; --accent:#0f7a5a; --accent-soft:#e6f4ee;
+--line:#e2e8e5; --accent:#0f7a5a; --accent-soft:#e6f4ee; --accent-dark:#0b5f47; --accent-darker:#083f30;
 --in:#0f7a5a; --in2:#1d4ed8; --out:#c2410c; --out2:#9333ea;
 --radius:14px; --shadow:0 1px 3px rgba(16,32,26,.07),0 6px 18px rgba(16,32,26,.05);
 }
@@ -30,7 +30,7 @@ font-size:15px; line-height:1.55; padding-bottom:92px;
 .sticky-head{position:sticky;top:0;z-index:55;background:var(--bg);padding-top:8px;padding-bottom:6px;margin-top:4px}
 .sticky-head .tabs{margin-top:0}
 header.top{
-background:linear-gradient(135deg,#0f7a5a,#0b5f47); color:#fff;
+background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:#fff;
 padding:9px 14px; border-radius:var(--radius); box-shadow:var(--shadow);
 display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
 }
@@ -109,13 +109,18 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .cart-bar .tot{font-size:17px;font-weight:700;color:var(--accent)}
 .cart-bar .sp{flex:1}
 /* ຮອບ 33: ແທັບກະຕ່າລຸ່ມຈໍ ໃຫຍ່ຂຶ້ນ ສີເຂັ້ມ ໃຫ້ເດັ່ນຈາກໜ້າຂາຍ */
-.cart-bar{background:linear-gradient(135deg,#0b5f47,#083f30);border-top:none;box-shadow:0 -8px 22px rgba(8,63,48,.35);padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
-.cart-bar .cnt{font-size:15px;color:#d7f0e6;font-weight:600}
+.cart-bar{background:linear-gradient(135deg,var(--accent-dark),var(--accent-darker));border-top:none;box-shadow:0 -8px 22px rgba(0,0,0,.28);padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.cart-bar .cnt{font-size:15px;color:rgba(255,255,255,.85);font-weight:600}
 .cart-bar .tot{font-size:21px;font-weight:800;color:#fff}
-.cart-bar .btn{background:#fff;color:#0b5f47;font-size:16px;font-weight:800;padding:12px 18px;border-radius:12px}
+.cart-bar .btn{background:#fff;color:var(--accent-dark);font-size:16px;font-weight:800;padding:12px 18px;border-radius:12px}
 
 .modal{position:fixed;inset:0;background:rgba(16,33,29,.45);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:0}
 .modal.show{display:flex}
+.theme-pick{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.theme-pick button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;color:var(--muted);padding:2px}
+.theme-pick .dot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.theme-pick button.on .dot{box-shadow:0 0 0 3px var(--ink)}
+.theme-pick button.on{color:var(--ink);font-weight:700}
 /* ປັອບອັບຢືນຢັນຕ້ອງຂຶ້ນເທິງໜ້າຕ່າງອື່ນສະເໝີ (ເຊັ່ນ ຢືນຢັນຍົກເລີກບິນ ຈາກໜ້າ ບິນຈ່າຍແລ້ວ) */
 #genModal{z-index:78}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:-18px;background:#fff;z-index:2;padding:4px 0}
@@ -329,7 +334,7 @@ transition:.25s;pointer-events:none;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .busy-spinner{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;z-index:200;pointer-events:none}
 .busy-spinner.show{display:flex}
-.busy-spinner .spin{width:40px;height:40px;border-radius:50%;border:4px solid rgba(15,122,90,.18);border-top-color:#0f7a5a;animation:spy .7s linear infinite;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.busy-spinner .spin{width:40px;height:40px;border-radius:50%;border:4px solid rgba(15,122,90,.18);border-top-color:var(--accent);animation:spy .7s linear infinite;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 @keyframes spy{to{transform:rotate(360deg)}}
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
 details.sec{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
@@ -347,7 +352,7 @@ details.inline summary::after{content:'▸';font-size:11px}
 details.inline[open] summary::after{content:'▾'}
 details.inline .sec-body{padding:2px 12px 12px}
 /* ---------- ລັອກອິນ & ສິດ ---------- */
-.login-screen{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#0f7a5a,#0b5f47 55%,#083f30);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.login-screen{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,var(--accent),var(--accent-dark) 55%,var(--accent-darker));display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .login-screen.show{display:flex}
 .login-box{background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:26px 22px 22px;width:100%;max-width:380px}
 .login-box .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -378,6 +383,25 @@ body:not(.role-admin) .admin-only{display:none !important}
 .grid2{grid-template-columns:1fr}
 }
 </style>
+<script>
+/* ຮອບ 36: ເລືອກສີທັງແອັບ (ເກັບໄວ້ໃນເຄື່ອງນີ້) */
+var SY_THEMES = {
+  green:  { name: 'ຂຽວ',  c: ['#0f7a5a', '#0b5f47', '#083f30', '#e6f4ee'] },
+  blue:   { name: 'ຟ້າ',   c: ['#1d5fd1', '#1748a3', '#0f2f6e', '#e8effc'] },
+  purple: { name: 'ມ່ວງ',  c: ['#7c3aed', '#5b21b6', '#3b1478', '#f1eafd'] },
+  red:    { name: 'ແດງ',  c: ['#c62828', '#9b1c1c', '#661212', '#fdecec'] },
+  orange: { name: 'ສົ້ມ',  c: ['#d9650b', '#ad4f08', '#723305', '#fdf0e4'] },
+  dark:   { name: 'ດຳ',   c: ['#334155', '#1f2937', '#0f172a', '#eef1f5'] }
+};
+function syApplyTheme(key){
+  var t = SY_THEMES[key] || SY_THEMES.green;
+  var r = document.documentElement.style;
+  r.setProperty('--accent', t.c[0]); r.setProperty('--accent-dark', t.c[1]);
+  r.setProperty('--accent-darker', t.c[2]); r.setProperty('--accent-soft', t.c[3]);
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.c[0]);
+}
+try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
+</script>
 </head>
 <body>
 <div class="login-screen" id="loginScreen">
@@ -913,6 +937,9 @@ body:not(.role-admin) .admin-only{display:none !important}
 <h3 style="margin:0">⚙️ ຕັ້ງຄ່າຮ້ານ, ສາຂາ, ພະນັກງານ &amp; ບັນຊີ</h3>
 <button type="button" class="icon-btn" id="closeSettingsX" aria-label="ປິດ" style="font-size:20px">✕</button>
 </div>
+<h2>🎨 ສີຂອງແອັບ</h2>
+<div class="theme-pick" id="themePick"></div>
+<div class="hint" style="margin:0 0 10px">ສີຈະປ່ຽນໃນເຄື່ອງນີ້ທັນທີ. ເຄື່ອງອື່ນເລືອກສີແຍກກັນ.</div>
 <h2>🏪 ຮ້ານ</h2>
 <div class="row admin-only">
 <input type="text" id="newShopName" placeholder="ຊື່ຮ້ານໃໝ່" style="max-width:260px">
@@ -3937,6 +3964,23 @@ $('logoutBtn').addEventListener('click', function(){
   });
 });
 
+function renderThemePick(){
+  var box = $('themePick'); if (!box) return;
+  var cur = 'green'; try { cur = localStorage.getItem('syTheme') || 'green'; } catch (e) {}
+  box.innerHTML = '';
+  Object.keys(SY_THEMES).forEach(function(k){
+    var t = SY_THEMES[k];
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = k === cur ? 'on' : '';
+    b.innerHTML = '<span class="dot" style="background:linear-gradient(135deg,' + t.c[0] + ',' + t.c[2] + ')"></span>' + t.name;
+    b.addEventListener('click', function(){
+      try { localStorage.setItem('syTheme', k); } catch (e) {}
+      syApplyTheme(k); renderThemePick();
+    });
+    box.appendChild(b);
+  });
+}
+renderThemePick();
 $('settingsBtn').addEventListener('click', function(){
   renderShops(); renderBranches(); renderEmployeeManage(); renderUserShopSelect(); renderUsers();
   $('settingsModal').classList.add('show');
