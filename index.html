@@ -189,8 +189,13 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .pay-opt{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;background:#fbfcfc;font-size:12.5px}
 .pay-opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700;color:var(--accent)}
 .split-fields{display:none;gap:8px;margin:-6px 0 12px}
-#cartModal .cart-paybar .split-fields{margin:6px 0 0}
-#cartModal .cart-paybar .split-fields .fld{margin-top:0}
+/* ຮອບ 37: ກົດ ແຍກຈ່າຍ → ຊ່ອງເງິນສົດ/ເງິນໂອນ ຂະຫຍາຍອອກມາຈາກກາດ ແຍກຈ່າຍ (ຄືແຖບແຟ້ມ) */
+#cartModal .cart-paybar .pay-grid{margin:4px 0 0}
+#cartModal .cart-paybar .split-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:0;opacity:0;overflow:hidden;margin:0;padding:0 10px;border:1.5px solid transparent;border-radius:12px;border-top-right-radius:0;background:var(--accent-soft);transition:max-height .25s ease,opacity .2s ease,padding .25s ease}
+#cartModal .cart-paybar .split-fields.show{max-height:170px;opacity:1;padding:10px;border-color:var(--accent)}
+#cartModal .cart-paybar .split-fields .fld{margin-top:0;font-weight:600;color:var(--accent-dark)}
+#cartModal .cart-paybar .split-fields input{background:#fff}
+#cartModal #paySplit.on{border:1.5px solid var(--accent);border-bottom:none;border-radius:10px 10px 0 0;margin-bottom:-2px;padding-bottom:13px;position:relative;z-index:1}
 .split-fields.show{display:grid;grid-template-columns:1fr 1fr}
 .settings-box h2{margin:18px 0 10px;font-size:15px;font-weight:700}
 .close-income{display:grid;grid-template-columns:1fr 1fr;gap:8px}
