@@ -15,19 +15,19 @@
 <style>
 :root{
 --bg:#f4f6f5; --card:#ffffff; --ink:#16211d; --muted:#6b7d76;
---line:#e2e8e5; --accent:#0f7a5a; --accent-soft:#e6f4ee; --accent-dark:#0b5f47; --accent-darker:#083f30;
+--line:#e2e8e5; --accent:#0f7a5a; --accent-soft:#e6f4ee; --accent-dark:#0b5f47; --accent-darker:#083f30; --page:#d6e7de;
 --in:#0f7a5a; --in2:#1d4ed8; --out:#c2410c; --out2:#9333ea;
 --radius:14px; --shadow:0 1px 3px rgba(16,32,26,.07),0 6px 18px rgba(16,32,26,.05);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-background:var(--bg); color:var(--ink);
+background:var(--page); color:var(--ink);
 font-family:"Noto Sans Lao","Noto Sans Lao UI","Phetsarath OT","Saysettha OT","Segoe UI",system-ui,-apple-system,sans-serif;
 font-size:15px; line-height:1.55; padding-bottom:92px;
 }
 .wrap{max-width:1080px;margin:0 auto;padding:16px}
-.sticky-head{position:sticky;top:0;z-index:55;background:var(--bg);padding-top:8px;padding-bottom:6px;margin-top:4px}
+.sticky-head{position:sticky;top:0;z-index:55;background:var(--page);padding-top:8px;padding-bottom:6px;margin-top:4px}
 .sticky-head .tabs{margin-top:0}
 header.top{
 background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:#fff;
@@ -401,18 +401,18 @@ body:not(.role-admin) .admin-only{display:none !important}
 <script>
 /* ຮອບ 36: ເລືອກສີທັງແອັບ (ເກັບໄວ້ໃນເຄື່ອງນີ້) */
 var SY_THEMES = {
-  green:  { name: 'ຂຽວ',  c: ['#0f7a5a', '#0b5f47', '#083f30', '#e6f4ee'] },
-  blue:   { name: 'ຟ້າ',   c: ['#1d5fd1', '#1748a3', '#0f2f6e', '#e8effc'] },
-  purple: { name: 'ມ່ວງ',  c: ['#7c3aed', '#5b21b6', '#3b1478', '#f1eafd'] },
-  red:    { name: 'ແດງ',  c: ['#c62828', '#9b1c1c', '#661212', '#fdecec'] },
-  orange: { name: 'ສົ້ມ',  c: ['#d9650b', '#ad4f08', '#723305', '#fdf0e4'] },
-  dark:   { name: 'ດຳ',   c: ['#334155', '#1f2937', '#0f172a', '#eef1f5'] }
+  green:  { name: 'ຂຽວ',  c: ['#0f7a5a', '#0b5f47', '#083f30', '#e6f4ee', '#d6e7de'] },
+  blue:   { name: 'ຟ້າ',   c: ['#1d5fd1', '#1748a3', '#0f2f6e', '#e8effc', '#d8e2f3'] },
+  purple: { name: 'ມ່ວງ',  c: ['#7c3aed', '#5b21b6', '#3b1478', '#f1eafd', '#e3daf3'] },
+  red:    { name: 'ແດງ',  c: ['#c62828', '#9b1c1c', '#661212', '#fdecec', '#f0dcdc'] },
+  orange: { name: 'ສົ້ມ',  c: ['#d9650b', '#ad4f08', '#723305', '#fdf0e4', '#f1e1d0'] },
+  dark:   { name: 'ດຳ',   c: ['#334155', '#1f2937', '#0f172a', '#eef1f5', '#d9dee6'] }
 };
 function syApplyTheme(key){
   var t = SY_THEMES[key] || SY_THEMES.green;
   var r = document.documentElement.style;
   r.setProperty('--accent', t.c[0]); r.setProperty('--accent-dark', t.c[1]);
-  r.setProperty('--accent-darker', t.c[2]); r.setProperty('--accent-soft', t.c[3]);
+  r.setProperty('--accent-darker', t.c[2]); r.setProperty('--accent-soft', t.c[3]); r.setProperty('--page', t.c[4]);
   var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.c[0]);
 }
 try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
