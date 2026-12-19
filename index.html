@@ -233,6 +233,12 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 .clickable-row{cursor:pointer}
 /* ໜ້າ ບິນຈ່າຍແລ້ວ: ສະຫຼຸບຍອດມື້ + ບິນແຕ່ລະໃບເປັນບັດ ອ່ານງ່າຍ */
+/* ຮອບ 29: ຫົວ + ວັນທີ + ສະຫຼຸບຍອດ ຈຶ້ງໄວ້ເທິງ ລາຍການບິນເລື່ອນຢູ່ລຸ່ມ */
+#paidBillsModal .pb-sticky{position:sticky;top:-18px;z-index:3;background:#fff;margin:-18px -16px 8px;padding:18px 16px 8px;border-bottom:1px solid var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.15)}
+#paidBillsModal .pb-sticky .modal-head{position:static;padding:0}
+#paidBillsModal .pb-sum{margin:0}
+#paidBillsModal .pb-sum .c{padding:6px 10px}
+#paidBillsModal .pb-sum .c.all .v{font-size:18px}
 .pb-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
 .pb-sum .c{background:var(--bg);border-radius:12px;padding:8px 10px}
 .pb-sum .k{font-size:11.5px;color:var(--muted)}
@@ -958,6 +964,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <!-- ===== PAID BILLS MODAL ===== -->
 <div class="modal" id="paidBillsModal">
 <div class="box">
+<div class="pb-sticky">
 <div class="modal-head"><h3>✅ ບິນຈ່າຍແລ້ວ</h3><button type="button" class="modal-x" id="closePaidBillsX" aria-label="ປິດ">✕</button></div>
 <div class="row" style="align-items:center;gap:6px;margin-bottom:10px">
 <button type="button" class="btn ghost" id="paidBillsDatePrev" style="flex:0 0 auto;padding:8px 14px">◀</button>
@@ -965,6 +972,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 <button type="button" class="btn ghost" id="paidBillsDateNext" style="flex:0 0 auto;padding:8px 14px">▶</button>
 </div>
 <div id="paidBillsSummary"></div>
+</div>
 <div id="paidBillsList"></div>
 <div class="empty" id="paidBillsEmpty" style="display:none">ຍັງບໍ່ມີບິນຈ່າຍແລ້ວ</div>
 <div class="row" style="margin-top:12px">
