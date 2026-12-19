@@ -128,6 +128,7 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .modal.show{display:flex}
 .theme-pick{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
 .theme-pick button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;color:var(--muted);padding:2px}
+.theme-pick button{min-width:56px}
 .theme-pick .dot{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .theme-pick button.on .dot{box-shadow:0 0 0 3px var(--ink)}
 .theme-pick button.on{color:var(--ink);font-weight:700}
@@ -406,7 +407,12 @@ var SY_THEMES = {
   purple: { name: 'ມ່ວງ',  c: ['#7c3aed', '#5b21b6', '#3b1478', '#f1eafd', '#e3daf3'] },
   red:    { name: 'ແດງ',  c: ['#c62828', '#9b1c1c', '#661212', '#fdecec', '#f0dcdc'] },
   orange: { name: 'ສົ້ມ',  c: ['#d9650b', '#ad4f08', '#723305', '#fdf0e4', '#f1e1d0'] },
-  dark:   { name: 'ດຳ',   c: ['#334155', '#1f2937', '#0f172a', '#eef1f5', '#d9dee6'] }
+  dark:   { name: 'ດຳ',   c: ['#334155', '#1f2937', '#0f172a', '#eef1f5', '#d9dee6'] },
+  pPink:  { name: 'ຊົມພູອ່ອນ', c: ['#d9709a', '#b8527c', '#8d3a5d', '#fde7f0', '#f8dbe7'] },
+  pMint:  { name: 'ມິ້ນ',     c: ['#2f9a7c', '#237a62', '#175443', '#e2f6ef', '#d3efe5'] },
+  pLav:   { name: 'ລາເວນເດີ', c: ['#8b7fd1', '#6d60b8', '#4b4090', '#eeebfb', '#e2ddf6'] },
+  pPeach: { name: 'ພີດ',      c: ['#d9784a', '#b85f35', '#8a4423', '#fdeee5', '#f8e0d2'] },
+  pSky:   { name: 'ຟ້າອ່ອນ',  c: ['#3d90c9', '#2d74a6', '#1f5378', '#e5f2fb', '#d6eaf7'] }
 };
 function syApplyTheme(key){
   var t = SY_THEMES[key] || SY_THEMES.green;
