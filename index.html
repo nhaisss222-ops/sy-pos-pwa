@@ -184,6 +184,8 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .pay-opt{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;background:#fbfcfc;font-size:12.5px}
 .pay-opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700;color:var(--accent)}
 .split-fields{display:none;gap:8px;margin:-6px 0 12px}
+#cartModal .cart-paybar .split-fields{margin:6px 0 0}
+#cartModal .cart-paybar .split-fields .fld{margin-top:0}
 .split-fields.show{display:grid;grid-template-columns:1fr 1fr}
 .settings-box h2{margin:18px 0 10px;font-size:15px;font-weight:700}
 .close-income{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -862,14 +864,6 @@ body:not(.role-admin) .admin-only{display:none !important}
 <label class="fld" style="margin-top:10px">ຊື່ລູກຄ້າ / ຊື່ບິນ (ສຳລັບບັນທຶກລໍຖ້າ)
 <input type="text" id="holdCustomerName" placeholder="ເຊັ່ນ: ບິນລຸງແດງ">
 </label>
-<div class="split-fields" id="splitFields">
-<label class="fld">💵 ເງິນສົດ (ກີບ)
-<input type="text" id="splitCashAmount" inputmode="decimal" placeholder="0">
-</label>
-<label class="fld">🏦 ເງິນໂອນ (ກີບ)
-<input type="text" id="splitTransferAmount" inputmode="decimal" placeholder="0">
-</label>
-</div>
 <label class="fld">ພະນັກງານຂາຍ (ບໍ່ຈຳເປັນ)
 <select id="saleEmployee"><option value="">(ບໍ່ລະບຸ)</option></select>
 </label>
@@ -881,6 +875,14 @@ body:not(.role-admin) .admin-only{display:none !important}
 <div class="pay-opt on" id="payCash" data-v="cash">💵 ເງິນສົດ</div>
 <div class="pay-opt" id="payTransfer" data-v="transfer">🏦 ເງິນໂອນ</div>
 <div class="pay-opt" id="paySplit" data-v="split">🔀 ແຍກຈ່າຍ</div>
+</div>
+<div class="split-fields" id="splitFields">
+<label class="fld">💵 ເງິນສົດ (ກີບ)
+<input type="text" id="splitCashAmount" inputmode="decimal" placeholder="0">
+</label>
+<label class="fld">🏦 ເງິນໂອນ (ກີບ)
+<input type="text" id="splitTransferAmount" inputmode="decimal" placeholder="0">
+</label>
 </div>
 <div class="row" style="margin-top:8px">
 <button class="btn ghost" id="closeCartBtn">ປິດ</button>
