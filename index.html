@@ -24,7 +24,7 @@ html,body{margin:0;padding:0}
 body{
 background:var(--bg); color:var(--ink);
 font-family:"Noto Sans Lao","Noto Sans Lao UI","Phetsarath OT","Saysettha OT","Segoe UI",system-ui,-apple-system,sans-serif;
-font-size:15px; line-height:1.55; padding-bottom:74px;
+font-size:15px; line-height:1.55; padding-bottom:92px;
 }
 .wrap{max-width:1080px;margin:0 auto;padding:16px}
 .sticky-head{position:sticky;top:0;z-index:55;background:var(--bg);padding-top:8px;padding-bottom:6px;margin-top:4px}
@@ -108,6 +108,11 @@ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .cart-bar .cnt{font-size:13px;color:var(--muted)}
 .cart-bar .tot{font-size:17px;font-weight:700;color:var(--accent)}
 .cart-bar .sp{flex:1}
+/* ຮອບ 33: ແທັບກະຕ່າລຸ່ມຈໍ ໃຫຍ່ຂຶ້ນ ສີເຂັ້ມ ໃຫ້ເດັ່ນຈາກໜ້າຂາຍ */
+.cart-bar{background:linear-gradient(135deg,#0b5f47,#083f30);border-top:none;box-shadow:0 -8px 22px rgba(8,63,48,.35);padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.cart-bar .cnt{font-size:15px;color:#d7f0e6;font-weight:600}
+.cart-bar .tot{font-size:21px;font-weight:800;color:#fff}
+.cart-bar .btn{background:#fff;color:#0b5f47;font-size:16px;font-weight:800;padding:12px 18px;border-radius:12px}
 
 .modal{position:fixed;inset:0;background:rgba(16,33,29,.45);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:0}
 .modal.show{display:flex}
@@ -828,7 +833,7 @@ body:not(.role-admin) .admin-only{display:none !important}
 
 <!-- ===== CART BAR ===== -->
 <div class="cart-bar" id="cartBar" style="display:none">
-<span class="cnt" id="cartCount">0 ລາຍການ</span>
+<span class="cnt">🛒 <span id="cartCount">0 ລາຍການ</span></span>
 <span class="sp"></span>
 <span class="tot" id="cartTotal">0 ກີບ</span>
 <button class="btn" id="openCartBtn">ເບິ່ງກະຕ່າ</button>
