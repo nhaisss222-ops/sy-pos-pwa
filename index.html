@@ -301,6 +301,8 @@ th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);white-
 #saleDetailModal .cart-line .nm{font-size:15px;font-weight:600}
 #saleDetailModal .cart-line .pr{font-size:13px;font-weight:400}
 #saleDetailModal .tot{font-size:20px}
+.pb-share{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:10px;font-size:12.5px;font-weight:700;padding:5px 10px;cursor:pointer}
+.pb-share + .pb-del{margin-left:6px}
 .pb-del{margin-left:auto;border:1px solid #f3c9b5;background:#fff7f3;color:#c2410c;border-radius:10px;font-size:12.5px;font-weight:600;padding:5px 10px;cursor:pointer}
 .clickable-row:hover{background:#f6f8f7}
 #sumBody tr.sel{background:var(--accent-soft)}
@@ -1062,6 +1064,7 @@ try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
 <span class="tot" id="saleDetailTotal">0 ກີບ</span>
 </div>
 <div class="row" style="margin-top:12px">
+<button class="btn" id="shareSaleBtn" style="flex:1">📤 ແຊບິນ</button>
 <button class="btn ghost" id="closeSaleDetailBtn" style="flex:1">ປິດ</button>
 </div>
 </div>
@@ -2451,6 +2454,10 @@ function renderPaidBillsModal(rows, itemsBySale, allowVoid){
       '<ul class="pb-items">' + lis + '</ul>' +
       '<div class="pb-foot">' + foot + '</div>';
     card.addEventListener('click', function(){ showSaleDetail(s, items); });
+    var shBtn = document.createElement('button');
+    shBtn.type = 'button'; shBtn.className = 'pb-share'; shBtn.textContent = '📤 ແຊ';
+    shBtn.addEventListener('click', function(ev){ ev.stopPropagation(); shareBill(s, items); });
+    card.querySelector('.pb-foot').appendChild(shBtn);
     if (allowVoid) {
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -2496,6 +2503,7 @@ function confirmVoid(saleId, branchId, items, after){
 }
 
 function showSaleDetail(sale, items){
+  SHARE_SALE_ = { sale: sale, items: items };
   var payLabel = sale.PaymentType === 'cash' ? '💵 ເງິນສົດ' : (sale.PaymentType === 'transfer' ? '🏦 ເງິນໂອນ' : '🔀 ແຍກຈ່າຍ');
   $('saleDetailMeta').innerHTML = '<div class="pb-foot" style="margin:0;font-size:13px"><b style="color:var(--ink);font-size:14px">🕒 ' + escapeHtml(sale.Date + ' ' + sale.Time) + '</b>' + payChipFor(sale) + (employeeName(sale.EmployeeID) ? '<span>👤 ' + escapeHtml(employeeName(sale.EmployeeID)) + '</span>' : '') + '</div>' + (sale.Note ? '<div style="margin-top:4px">📝 ' + escapeHtml(sale.Note) + '</div>' : '');
   var box = $('saleDetailLines');
@@ -2524,6 +2532,88 @@ function showSaleDetail(sale, items){
 }
 $('closeSaleDetailBtn').addEventListener('click', function(){ $('saleDetailModal').classList.remove('show'); });
 $('closeSaleDetailX').addEventListener('click', function(){ $('saleDetailModal').classList.remove('show'); });
+
+/* ---------- ຮອບ 43: ແຊບິນ (ຮູບ + ຂໍ້ຄວາມ) ຜ່ານແອັບອອນລາຍ ເຊັ່ນ Messenger, WhatsApp ---------- */
+var SHARE_SALE_ = null;
+function payLabelText_(s){ return s.PaymentType === 'cash' ? 'ເງິນສົດ' : (s.PaymentType === 'transfer' ? 'ເງິນໂອນ' : 'ແຍກຈ່າຍ'); }
+function billText_(sale, items){
+  var lines = [];
+  lines.push('🧾 ບິນ ' + shopName(STATE.currentShop) + (branchName(sale.BranchID) !== '-' ? ' (' + branchName(sale.BranchID) + ')' : ''));
+  lines.push('🕒 ' + sale.Date + ' ' + sale.Time);
+  lines.push('------------------------');
+  items.forEach(function(it){ lines.push(it.ProductName + ' x' + it.Qty + ' = ' + fmt(it.LineTotal) + ' ກີບ'); });
+  lines.push('------------------------');
+  if (Number(sale.Discount) > 0) lines.push('ສ່ວນຫຼຸດ: -' + fmt(sale.Discount) + ' ກີບ');
+  lines.push('ລວມທັງໝົດ: ' + fmt(sale.Total) + ' ກີບ');
+  lines.push('ຈ່າຍ: ' + payLabelText_(sale) + (sale.PaymentType === 'split' ? ' (ເງິນສົດ ' + fmt(sale.CashAmount) + ' · ໂອນ ' + fmt(sale.TransferAmount) + ')' : ''));
+  if (sale.Note) lines.push('ໝາຍເຫດ: ' + sale.Note);
+  lines.push('ຂອບໃຈທີ່ອຸດໜູນ 🙏');
+  return lines.join('\n');
+}
+function billCanvas_(sale, items){
+  var W = 360, S = 2, F = "'Noto Sans Lao','Noto Sans Lao UI','Phetsarath OT','Saysettha OT',sans-serif";
+  var rowsH = Math.max(1, items.length) * 26;
+  var H = 150 + rowsH + 150 + (Number(sale.Discount) > 0 ? 22 : 0) + (sale.PaymentType === 'split' ? 22 : 0);
+  var c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  var g = c.getContext('2d'); g.scale(S, S);
+  var cs = getComputedStyle(document.documentElement);
+  var acc = (cs.getPropertyValue('--accent') || '#0f7a5a').trim(), accD = (cs.getPropertyValue('--accent-dark') || '#0b5f47').trim();
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  var grd = g.createLinearGradient(0, 0, W, 0); grd.addColorStop(0, acc); grd.addColorStop(1, accD);
+  g.fillStyle = grd; g.fillRect(0, 0, W, 70);
+  g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  g.font = '700 20px ' + F; g.fillText('🧾 ' + shopName(STATE.currentShop), 16, 26);
+  g.font = '400 13px ' + F; g.fillText((branchName(sale.BranchID) !== '-' ? branchName(sale.BranchID) + ' · ' : '') + sale.Date + ' ' + sale.Time, 16, 52);
+  var y = 96;
+  g.fillStyle = '#6b7d76'; g.font = '600 12px ' + F;
+  g.fillText('ລາຍການ', 16, y); g.textAlign = 'right'; g.fillText('ລວມ (ກີບ)', W - 16, y); g.textAlign = 'left';
+  y += 14; g.strokeStyle = '#e2e8e5'; g.beginPath(); g.moveTo(16, y); g.lineTo(W - 16, y); g.stroke(); y += 16;
+  items.forEach(function(it){
+    g.fillStyle = '#16211d'; g.font = '600 14px ' + F;
+    var nm = String(it.ProductName); while (g.measureText(nm + ' ×' + it.Qty).width > W - 130 && nm.length > 2) nm = nm.slice(0, -1);
+    if (nm !== String(it.ProductName)) nm += '…';
+    g.fillText(nm, 16, y); var w0 = g.measureText(nm + ' ').width;
+    g.fillStyle = '#6b7d76'; g.font = '400 13px ' + F; g.fillText('×' + it.Qty, 16 + w0, y);
+    g.fillStyle = '#16211d'; g.font = '600 14px ' + F; g.textAlign = 'right'; g.fillText(fmt(it.LineTotal), W - 16, y); g.textAlign = 'left';
+    y += 26;
+  });
+  g.strokeStyle = '#e2e8e5'; g.beginPath(); g.moveTo(16, y - 8); g.lineTo(W - 16, y - 8); g.stroke(); y += 10;
+  if (Number(sale.Discount) > 0) {
+    g.fillStyle = '#c2410c'; g.font = '400 13px ' + F; g.fillText('ສ່ວນຫຼຸດ', 16, y);
+    g.textAlign = 'right'; g.fillText('-' + fmt(sale.Discount), W - 16, y); g.textAlign = 'left'; y += 22;
+  }
+  g.fillStyle = '#16211d'; g.font = '700 16px ' + F; g.fillText('ລວມທັງໝົດ', 16, y + 4);
+  g.fillStyle = acc; g.font = '800 22px ' + F; g.textAlign = 'right'; g.fillText(fmt(sale.Total) + ' ກີບ', W - 16, y + 4); g.textAlign = 'left';
+  y += 34;
+  g.fillStyle = '#6b7d76'; g.font = '400 13px ' + F; g.fillText('ຈ່າຍ: ' + payLabelText_(sale), 16, y); y += 22;
+  if (sale.PaymentType === 'split') { g.fillText('ເງິນສົດ ' + fmt(sale.CashAmount) + ' · ເງິນໂອນ ' + fmt(sale.TransferAmount), 16, y); y += 22; }
+  g.fillStyle = acc; g.font = '600 13px ' + F; g.textAlign = 'center'; g.fillText('ຂອບໃຈທີ່ອຸດໜູນ 🙏', W / 2, H - 22); g.textAlign = 'left';
+  return c;
+}
+function shareBill(sale, items){
+  var text = billText_(sale, items);
+  var title = 'ບິນ ' + sale.Date + ' ' + sale.Time;
+  function copyFallback(){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast('📋 ຄັດລອກບິນແລ້ວ — ວາງໃສ່ແຊັດໄດ້ເລີຍ'); }, function(){ toast('❌ ແຊບິນບໍ່ໄດ້ໃນເຄື່ອງນີ້'); });
+    } else toast('❌ ແຊບິນບໍ່ໄດ້ໃນເຄື່ອງນີ້');
+  }
+  function shareText(){
+    if (navigator.share) navigator.share({ title: title, text: text }).catch(function(e){ if (!e || e.name !== 'AbortError') copyFallback(); });
+    else copyFallback();
+  }
+  var canvas;
+  try { canvas = billCanvas_(sale, items); } catch (e) { shareText(); return; }
+  if (!canvas.toBlob || !window.File) { shareText(); return; }
+  canvas.toBlob(function(blob){
+    if (!blob) { shareText(); return; }
+    var file = new File([blob], 'bill-' + String(sale.Date).replace(/\D/g, '') + '-' + String(sale.Time).replace(/\D/g, '') + '.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: title, text: text }).catch(function(e){ if (!e || e.name !== 'AbortError') shareText(); });
+    } else shareText();
+  }, 'image/png');
+}
+$('shareSaleBtn').addEventListener('click', function(){ if (SHARE_SALE_) shareBill(SHARE_SALE_.sale, SHARE_SALE_.items); });
 
 /* ---------- products tab ---------- */
 function renderProductCategorySelect(){
