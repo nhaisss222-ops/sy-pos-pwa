@@ -410,6 +410,72 @@ body:not(.role-admin) .admin-only{display:none !important}
 .branch-pick{width:100%}
 .grid2{grid-template-columns:1fr}
 }
+
+/* ຮອບ 26: ໜ້າຕາສຳລັບຄອມ / ແທັບເລັດ (ຈໍກວ້າງ ≥ 800px) — ແຖບເມນູຊ້າຍ + ບິນຢູ່ຂວາຕະຫຼອດ ຄືຕົ້ນແບບ; ມືຖືບໍ່ປ່ຽນ */
+.side-brand{display:none}
+@media (min-width:800px){
+body{--accent:#e8542a;--accent-soft:#fdeee8;--accent-dark:#c9431c;--accent-darker:#8f2d10;--page:#f6efe8;--line:#ece3da;--muted:#8a7d73;--ink:#2a211c;--card:#fff;
+  padding-bottom:0;padding-left:84px}
+.wrap{max-width:1560px;padding:18px 22px}
+/* ===== ແຖບເມນູຊ້າຍ ===== */
+.sticky-head{position:fixed;left:0;top:0;bottom:0;width:84px;margin:0;padding:14px 8px;background:#fff;border-right:1px solid var(--line);z-index:55;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;border-bottom:1px solid var(--line);justify-content:center}
+.side-brand img{width:40px;height:40px;border-radius:12px;display:block}
+.side-brand .sb-t{display:none;flex-direction:column;line-height:1.2}
+.side-brand .sb-t b{font-size:15px;color:var(--ink)}
+.side-brand .sb-t small{font-size:11px;color:var(--muted)}
+.sticky-head .tabs{flex-direction:column;gap:6px;margin:0;overflow:visible;padding:0}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;border:none;background:transparent;border-radius:14px;padding:10px 4px;font-size:11.5px;color:var(--muted);white-space:normal;text-align:center;line-height:1.25}
+.tabs button .ti{font-size:21px;line-height:1}
+.tabs button:hover{background:#f6efe8;color:var(--ink)}
+.tabs button.on{background:#231c18;color:#fff;font-weight:700}
+/* ===== ແຖບເທິງ ===== */
+header.top{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:10px 16px}
+header.top h1{font-size:17px}
+.branch-pick{align-items:center}
+.branch-pick select{background:#f6efe8;color:var(--ink);border:1px solid var(--line);padding:8px 10px;width:auto}
+.user-pick{flex:none}
+.user-pick .who,.user-pick button{background:#f6efe8;color:var(--ink)}
+.user-pick button:hover{background:#efe4d8}
+section.view{margin-top:16px}
+/* ===== ໜ້າຂາຍ: ສິນຄ້າ + ບິນຂວາ ===== */
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pcard{border:none;border-radius:18px;box-shadow:0 1px 2px rgba(60,40,20,.06),0 6px 16px rgba(60,40,20,.08);transition:transform .12s,box-shadow .12s}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,40,20,.08),0 10px 22px rgba(60,40,20,.14)}
+.pcard .thumb{background:#f3ebe3}
+.pos-top input[type=text]{max-width:420px;border-radius:14px;background:#fff;padding:11px 14px}
+.chip{background:#fff;color:var(--ink)}
+.chip.on{background:#231c18;border-color:#231c18;color:#fff}
+.btn{border-radius:12px}
+body[data-view="pos"] .wrap{padding-right:344px}
+body[data-view="pos"] #cartBar,.cart-bar{display:none !important}
+body[data-view="pos"] #cartModal{display:flex !important;position:fixed;inset:0 0 0 auto;width:322px;background:#fff;padding:0;z-index:50;align-items:stretch;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(60,40,20,.06)}
+body[data-view="pos"] #cartModal .box{max-width:none;max-height:none;height:100%;width:100%;border-radius:0;box-shadow:none;padding:16px 16px 0;display:flex;flex-direction:column;overflow-y:auto}
+body[data-view="pos"] #cartModal .modal-x,body[data-view="pos"] #closeCartBtn{display:none}
+body[data-view="pos"] #cartModal .cart-sticky{position:static;margin:0 0 6px;padding:0 0 8px;box-shadow:none}
+body[data-view="pos"] #cartModal .cart-sticky .modal-head h3{font-size:19px}
+body[data-view="pos"] #cartModal #cartLines{flex:1 1 auto;min-height:60px}
+body[data-view="pos"] #cartModal .cart-paybar{position:sticky;bottom:0;margin:10px -16px 0;padding:10px 16px 16px;box-shadow:0 -8px 16px rgba(60,40,20,.06)}
+body[data-view="pos"] #cartModal #modalTotal{font-size:26px}
+body[data-view="pos"] #checkoutBtn{font-size:17px;padding:14px 12px;border-radius:14px}
+body[data-view="pos"] #cartModal .cart-paybar .row{flex-wrap:nowrap}
+body[data-view="pos"] #cartModal .pay-opt{font-size:14.5px}
+body[data-view="pos"] #cartModal .cart-line{flex-wrap:wrap;row-gap:4px}
+body[data-view="pos"] #cartModal .cart-line .nm{flex:1 1 100%;overflow-wrap:normal;word-break:normal}
+body[data-view="pos"] #cartModal .cart-line .lt{margin-left:auto}
+body[data-view="pos"] #cartModal .cart-line .pr{display:inline;margin-left:6px}
+.modal{z-index:70}
+}
+@media (min-width:1100px){
+body{padding-left:232px}
+.sticky-head{width:232px;padding:18px 14px}
+.side-brand{justify-content:flex-start;padding:2px 6px 14px}
+.side-brand .sb-t{display:flex}
+.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:14.5px;text-align:left}
+.tabs button .ti{font-size:19px;width:24px;text-align:center}
+body[data-view="pos"] .wrap{padding-right:404px}
+body[data-view="pos"] #cartModal{width:382px}
+}
 </style>
 <script>
 /* ຮອບ 36: ເລືອກສີທັງແອັບ (ເກັບໄວ້ໃນເຄື່ອງນີ້) */
@@ -436,7 +502,7 @@ function syApplyTheme(key){
 try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
 </script>
 </head>
-<body>
+<body data-view="pos">
 <div class="login-screen" id="loginScreen">
 <form class="login-box" id="loginForm" autocomplete="on">
 <div class="brand"><img src="icon-192.png" alt=""><div><h2 id="loginTitle">ເຂົ້າສູ່ລະບົບ</h2><div class="sub" id="loginSub">ລະບົບ POS ຂາຍເຄື່ອງ</div></div></div>
@@ -469,12 +535,13 @@ try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
 </header>
 <div class="offline-banner" id="offlineBanner"></div>
 <div class="sticky-head">
+<div class="side-brand"><img src="icon-192.png" alt=""><div class="sb-t"><b>S&amp;Y POS</b><small>ລະບົບຂາຍເຄື່ອງ</small></div></div>
 <div class="tabs" id="tabs">
-<button class="on" data-tab="pos">🛒 ຂາຍເຄື່ອງ</button>
-<button data-tab="products" class="owner-only">📦 ສິນຄ້າ</button>
-<button data-tab="summary">📊 ສະຫຼຸບ</button>
-<button data-tab="expenses">📒 ລົງບັນຊີ</button>
-<button data-tab="dashboard">📈 Dashboard</button>
+<button class="on" data-tab="pos"><span class="ti">🛒</span><span class="tl">ຂາຍເຄື່ອງ</span></button>
+<button data-tab="products" class="owner-only"><span class="ti">📦</span><span class="tl">ສິນຄ້າ</span></button>
+<button data-tab="summary"><span class="ti">📊</span><span class="tl">ສະຫຼຸບ</span></button>
+<button data-tab="expenses"><span class="ti">📒</span><span class="tl">ລົງບັນຊີ</span></button>
+<button data-tab="dashboard"><span class="ti">📈</span><span class="tl">Dashboard</span></button>
 </div>
 </div>
 
@@ -1323,6 +1390,7 @@ document.querySelectorAll('#tabs button').forEach(function(btn){
     document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.remove('on'); });
     document.querySelectorAll('section.view').forEach(function(s){ s.classList.remove('on'); });
     btn.classList.add('on');
+    document.body.setAttribute('data-view', btn.getAttribute('data-tab'));
     $('view-' + btn.getAttribute('data-tab')).classList.add('on');
     if (btn.getAttribute('data-tab') === 'summary') renderSummary();
     if (btn.getAttribute('data-tab') === 'products') { showProductsSubView('menu'); renderProducts(); }
