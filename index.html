@@ -452,7 +452,23 @@ body[data-view="pos"] #cartModal{display:flex !important;position:fixed;inset:0 
 body[data-view="pos"] #cartModal .box{max-width:none;max-height:none;height:100%;width:100%;border-radius:0;box-shadow:none;padding:16px 16px 0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(150px,1fr);grid-auto-rows:auto;column-gap:8px;overflow-y:auto}
 body[data-view="pos"] #cartModal .modal-x,body[data-view="pos"] #closeCartBtn{display:none}
 body[data-view="pos"] #cartModal .cart-sticky{position:static;margin:0 0 6px;padding:0 0 8px;box-shadow:none}
-body[data-view="pos"] #cartModal .cart-sticky .modal-head h3{font-size:19px}
+body[data-view="pos"] #cartModal .cart-sticky .modal-head h3{font-size:15px;margin:0;white-space:nowrap}
+/* ຫົວກະຕ່າ + ຊື່ລູກຄ້າ ຢູ່ແຖວດຽວ ນ້ອຍ ແລະຢັບຂຶ້ນ */
+body[data-view="pos"] #cartModal .box{padding-top:8px !important}
+body[data-view="pos"] #cartModal .cart-sticky{display:flex;align-items:center;gap:8px;padding:0 0 6px;margin-bottom:2px}
+body[data-view="pos"] #cartModal .cart-sticky .modal-head{margin:0;flex:none}
+body[data-view="pos"] #cartModal .cart-sticky label.fld{flex:1;margin:0;font-size:0;min-width:0}
+body[data-view="pos"] #cartModal .cart-sticky label.fld input{font-size:13px;padding:5px 9px;border-radius:8px}
+/* ແຖວສິນຄ້າແໜ້ນຂຶ້ນ */
+body[data-view="pos"] #cartModal .cart-line{padding:3px 0 1px;row-gap:2px}
+body[data-view="pos"] #cartModal .cart-line .nm{font-size:13.5px}
+body[data-view="pos"] #cartModal .cart-line .pr{font-size:11.5px}
+body[data-view="pos"] #cartModal .qtybox button{width:26px;height:26px;font-size:15px;border-radius:7px}
+body[data-view="pos"] #cartModal .qtybox span{font-size:14px;min-width:18px}
+body[data-view="pos"] #cartModal .cart-line .lt{font-size:13.5px;min-width:70px}
+body[data-view="pos"] #cartModal .cart-line .disc-chip{padding:1px 7px;font-size:11px}
+body[data-view="pos"] #cartModal .cart-line .icon-btn{font-size:14px}
+body[data-view="pos"] #cartModal .cart-item{padding-bottom:3px}
 body[data-view="pos"] #cartModal .box > *{grid-column:1/-1;min-width:0}
 body[data-view="pos"] #cartModal .box > label.fld:not(#billDiscField){grid-column:auto}
 body[data-view="pos"] #cartModal #cartLines{min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -6px;padding:0 6px}
