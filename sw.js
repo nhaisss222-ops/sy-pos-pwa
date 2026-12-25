@@ -1,4 +1,4 @@
-var CACHE_NAME = 'sy-pos-shell-v50';
+var CACHE_NAME = 'sy-pos-shell-v51';
 var SHELL_FILES = [
   './manifest.json',
   './icon-192.png',

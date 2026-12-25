@@ -73,6 +73,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #0f7a5a33;border-color
 .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:12.5px;cursor:pointer;color:var(--muted)}
 .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.menu-chips{margin-top:-4px}
+.menu-chips .chip{background:transparent;border:1px dashed var(--line);box-shadow:none !important;font-size:12px;padding:5px 11px}
+.menu-chips .chip.on{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);font-weight:700}
+.menu-chips .chip small{opacity:.65;margin-left:3px;font-size:10.5px}
 .offline-banner{display:none;align-items:center;gap:8px;padding:8px 14px;font-size:13px;font-weight:600;text-align:center;justify-content:center;color:#9a3412;background:#fdece4;border-bottom:1px solid #f3cbb2}
 .offline-banner.show{display:flex}
 .offline-banner.syncing{color:#1d4ed8;background:#e8eefc;border-color:#c7d7f7}
@@ -590,6 +594,7 @@ try { syApplyTheme(localStorage.getItem('syTheme') || 'green'); } catch (e) {}
 <input type="text" id="posSearch" placeholder="🔍 ຄົ້ນຫາສິນຄ້າ...">
 </div>
 <div class="chip-row" id="catChips"></div>
+<div class="chip-row menu-chips" id="menuChips" style="display:none"></div>
 <div class="pgrid" id="posGrid"></div>
 <div class="empty" id="posEmpty" style="display:none">ບໍ່ພົບສິນຄ້າ</div>
 </div>
@@ -1732,6 +1737,47 @@ function stockQty(productId, branchId){
 }
 
 /* ---------- POS: category chips ---------- */
+/* ຮອບ 30: ຟິວເຕີ້ "ໝວດເມນູ" — ຈັດກຸ່ມອັດຕະໂນມັດຕາມຊື່ສິນຄ້າ (ບໍ່ກະທົບໝວດ Yai/Sing ທີ່ໃຊ້ຄິດລາຍຮັບ) */
+var MENU_GROUPS_ = [
+  { key: 'soda',   label: '🥤 ໂຊດາ',      re: /ໂຊດາ/ },
+  { key: 'pudd',   label: '🍮 ພຸດດິ້ງ',    re: /ພຸດດິ້ງ|ພຸດດິງ/ },
+  { key: 'milk',   label: '🥛 ນົມສົດ/ນົມ', re: /^ນົມ/ },
+  { key: 'matcha', label: '🍵 ມັດຊະ',      re: /ມັດຊະ|ມັຈຊະ|ພຽວມັດ/ },
+  { key: 'tea',    label: '🧋 ເສົາກ້ວຍ/ຊາ', re: /ເສົາກ້ວຍ|ຊາຂຽວ|ຊານົມ/ },
+  { key: 'food',   label: '🍝 ຂອງກິນ',     re: /ສະປາເກັດ|ຫມີ່|ໄສ້ກອກ|ວາຟເຟິ|ມັນຝຣັ່ງ|ຖາດໄຂ່|ເຂົ້າ|ໄກ່|ໝູ|ຫມູ/ },
+  { key: 'drink',  label: '💧 ນ້ຳອື່ນໆ',   re: /^ນ້ຳ|^ນ້ໍາ|ໂກ້ໂກ້|ກາເຟ/ }
+];
+var MENU_FILTER_ = '';
+function menuGroupOf_(p){
+  var n = String((p && p.Name) || '').replace(/ໝ/g, 'ຫມ').replace(/\s+/g, '');
+  for (var i = 0; i < MENU_GROUPS_.length; i++) { if (MENU_GROUPS_[i].re.test(n)) return MENU_GROUPS_[i].key; }
+  return 'other';
+}
+function renderMenuChips(){
+  var box = $('menuChips');
+  if (!box) return;
+  var counts = {}, total = 0;
+  shopProducts().forEach(function(p){
+    if (p.Active === 'N') return;
+    if (STATE.catFilter && p.Category !== STATE.catFilter) return;
+    var g = menuGroupOf_(p); counts[g] = (counts[g] || 0) + 1; total++;
+  });
+  var groups = MENU_GROUPS_.concat([{ key: 'other', label: '📦 ອື່ນໆ' }]).filter(function(g){ return counts[g.key]; });
+  if (MENU_FILTER_ && !counts[MENU_FILTER_]) MENU_FILTER_ = '';
+  box.innerHTML = '';
+  if (groups.length < 2) { box.style.display = 'none'; MENU_FILTER_ = ''; return; }
+  box.style.display = '';
+  var mk = function(key, label, n){
+    var el = document.createElement('div');
+    el.className = 'chip' + (MENU_FILTER_ === key ? ' on' : '');
+    el.innerHTML = escapeHtml(label) + '<small>' + n + '</small>';
+    el.addEventListener('click', function(){ MENU_FILTER_ = key; renderMenuChips(); renderPOS(); });
+    box.appendChild(el);
+  };
+  mk('', '🍽️ ທຸກເມນູ', total);
+  groups.forEach(function(g){ mk(g.key, g.label, counts[g.key]); });
+}
+
 function renderCatChips(){
   var cats = {};
   shopProducts().forEach(function(p){ if (p.Category) cats[p.Category] = true; });
@@ -1750,6 +1796,7 @@ function renderCatChips(){
     el.addEventListener('click', function(){ STATE.catFilter = c; renderCatChips(); renderPOS(); });
     box.appendChild(el);
   });
+  renderMenuChips();
 }
 
 /* ---------- POS: product grid ---------- */
@@ -1856,6 +1903,7 @@ function renderPOS(){
   shopProducts().forEach(function(p){
     if (p.Active === 'N') return;
     if (STATE.catFilter && p.Category !== STATE.catFilter) return;
+    if (MENU_FILTER_ && menuGroupOf_(p) !== MENU_FILTER_) return;
     if (q && String(p.Name || '').toLowerCase().indexOf(q) < 0) return;
     shown++;
     var tracked = hasStockRow(p.ID, STATE.currentBranch);
